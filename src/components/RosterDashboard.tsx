@@ -391,7 +391,7 @@ export default function RosterDashboard() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
           <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-700 block">
-            {BRAND.name} ({BRAND.acronym}) · {BRAND.founder} · Est. {BRAND.foundedYear} · NPI# {BRAND.identifiers.npi} · {BRAND.identifiers.dnb}
+            {BRAND.name} ({BRAND.acronym}) · Est. {BRAND.foundedYear} · NPI# {BRAND.identifiers.npi} · {BRAND.identifiers.dnb}
           </span>
           <h1 className="text-2xl font-bold font-sans text-slate-800 tracking-tight flex items-center gap-2 mt-0.5">
             <FileSpreadsheet className="h-6 w-6 text-emerald-600" />

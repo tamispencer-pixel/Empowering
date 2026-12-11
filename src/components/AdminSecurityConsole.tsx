@@ -4,6 +4,7 @@ import {
   UserX, RefreshCw, Check, HelpCircle, FileText, ExternalLink,
   ShieldCheck, AlertTriangle, EyeOff, Eye, Clock, Activity
 } from 'lucide-react';
+import SystemsDiagnosticPanel from './SystemsDiagnosticPanel';
 
 interface AuditLog {
   timestamp: string;
@@ -26,6 +27,7 @@ interface SecurityConsoleProps {
   onSimulateTimeout: () => void;
   auditLogs: AuditLog[];
   addAuditLog: (action: string, category: AuditLog['category']) => void;
+  onOpenDiagnostics?: () => void;
 }
 
 export default function AdminSecurityConsole({
@@ -41,7 +43,8 @@ export default function AdminSecurityConsole({
   setIdleTimeoutMinutes,
   onSimulateTimeout,
   auditLogs,
-  addAuditLog
+  addAuditLog,
+  onOpenDiagnostics
 }: SecurityConsoleProps) {
   // Gemini Search Grounding state
   const [searchQuery, setSearchQuery] = useState('');
@@ -71,7 +74,7 @@ export default function AdminSecurityConsole({
   // Mask identity presentation helper
   const getDisplayAdmin = () => {
     if (maskName) {
-      return "T*** S*** [ADMIN_SECURE_04]";
+      return "APWTH [ADMIN_SECURE_04]";
     }
     return `${adminName} (${adminEmail})`;
   };
@@ -173,6 +176,9 @@ export default function AdminSecurityConsole({
           </div>
         </div>
       </div>
+
+      {/* Account Isolation & Domain Diagnostic Baseline */}
+      <SystemsDiagnosticPanel compact onOpenFullDiagnostic={onOpenDiagnostics} />
 
       {/* Main Grid: Grounded Search on Left, Modules on Right */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -331,7 +337,7 @@ export default function AdminSecurityConsole({
             <div className="flex items-center justify-between border-b border-slate-50 pb-3">
               <div className="space-y-0.5">
                 <span className="text-xs font-bold text-slate-700 block">Mask Operator Identity</span>
-                <span className="text-[10px] text-slate-400 block leading-tight">Anonymize Executive Director details in public ledger views.</span>
+                <span className="text-[10px] text-slate-400 block leading-tight">Anonymize administrator identity in ledger views.</span>
               </div>
               <button
                 onClick={() => {
@@ -445,7 +451,7 @@ export default function AdminSecurityConsole({
                     </td>
                     <td className="px-4 py-2.5 text-slate-700 font-medium">{log.action}</td>
                     <td className="px-4 py-2.5 text-right font-semibold text-slate-500">
-                      {maskName ? "T*** S*** [ADMIN_04]" : log.admin}
+                      {maskName ? "APWTH [ADMIN_04]" : log.admin}
                     </td>
                   </tr>
                 ))

@@ -4,8 +4,11 @@ import {
   Home, Calendar, Clock, MapPin, Phone, Mail, Award, CheckCircle2,
   Sparkles, Lock, FileText, Building2, Shield, Heart, Share2, HelpCircle
 } from 'lucide-react';
+import { db } from '../firebase';
+import { collection, addDoc } from 'firebase/firestore';
 import CandidSeal from './CandidSeal';
 import AdminOperationsCard from './AdminOperationsCard';
+import CredentialTrustBar from './CredentialTrustBar';
 import { BRAND } from '../constants/branding';
 
 interface ProgramPageProps {
@@ -22,8 +25,23 @@ export default function ProgramPage({ programKey }: ProgramPageProps) {
   const [bookingTime, setBookingTime] = useState('10:00');
   const [bookingSubmitted, setBookingSubmitted] = useState(false);
 
-  const handleBookingSubmit = (e: React.FormEvent) => {
+  const handleBookingSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    try {
+      await addDoc(collection(db, 'submissions'), {
+        name: bookingName.trim(),
+        email: (bookingEmail.trim() || 'appointment-request@apwth.org').toLowerCase(),
+        phone: bookingPhone.trim(),
+        program: getProgramData().title,
+        dateSubmitted: new Date().toISOString().split('T')[0],
+        preferredDate: bookingDate,
+        preferredTime: bookingTime,
+        status: 'Pending',
+        source: `Program Page (${programKey})`
+      });
+    } catch (err) {
+      console.warn('Program booking submission fallback:', err);
+    }
     setBookingSubmitted(true);
   };
 
@@ -186,8 +204,9 @@ export default function ProgramPage({ programKey }: ProgramPageProps) {
 
           <div className="space-y-2.5 flex-1 text-center md:text-left">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 font-mono">
-              {BRAND.name} ({BRAND.acronym}) · 501(c)(3) · Est. {BRAND.foundedYear} · NPI# {BRAND.identifiers.npi} · {BRAND.identifiers.dnb}
+              {BRAND.name} ({BRAND.acronym}) · 501(c)(3) · Est. {BRAND.foundedYear}
             </div>
+            <CredentialTrustBar tone="light" compact className="justify-center md:justify-start" />
 
             <h1 className="text-2xl md:text-4xl font-extrabold font-sans text-slate-800 tracking-tight leading-tight">
               {data.title}
@@ -335,7 +354,7 @@ export default function ProgramPage({ programKey }: ProgramPageProps) {
               <a href="#terms" className="hover:underline">Terms &amp; Conditions</a>
             </div>
             <p className="pt-1 text-[10px] text-slate-400 font-mono">
-              &copy; {BRAND.foundedYear}–{new Date().getFullYear()} {BRAND.name} ({BRAND.acronym}) · {BRAND.founder}. All rights reserved.
+              {BRAND.copyrightNotice}
             </p>
           </div>
         </div>
@@ -461,7 +480,7 @@ export default function ProgramPage({ programKey }: ProgramPageProps) {
 
                 <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-[11px] text-emerald-900 flex items-center gap-2">
                   <ShieldCheck className="h-4 w-4 text-emerald-700 shrink-0" />
-                  <span>Your request is dispatched directly to the Executive Director.</span>
+                  <span>Your request is dispatched directly to {BRAND.adminLabel} ({BRAND.acronym}).</span>
                 </div>
 
                 <div className="flex items-center justify-end gap-2 pt-2">

@@ -132,7 +132,7 @@ export default function FilesSyncDashboard({ downloadProtect = false, onIntercep
         syncUrl: "https://drive.google.com/drive/folders/apwth-prop36-court",
         lastSynced: new Date().toLocaleString(),
         status: "Synced" as const,
-        uploadedBy: "Executive Director",
+        uploadedBy: "APWTH™ Administration",
         description: "Official judicial referral process for county diverted participants requiring certified anger management."
       },
       {
@@ -150,7 +150,7 @@ export default function FilesSyncDashboard({ downloadProtect = false, onIntercep
         syncUrl: "https://docs.google.com/document/apwth-domestic-violence-52w",
         lastSynced: new Date().toLocaleString(),
         status: "Synced" as const,
-        uploadedBy: "Executive Director",
+        uploadedBy: "APWTH™ Administration",
         description: "State-certified material covering boundaries, cycle identification, and participant progress scoring."
       }
     ];

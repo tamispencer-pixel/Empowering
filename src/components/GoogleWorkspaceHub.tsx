@@ -20,8 +20,10 @@ import {
   FileCheck, Video, GraduationCap, Presentation, Mail, Send,
   ShieldCheck, LogOut, Plus, RefreshCw, ExternalLink,
   Sparkles, AlertCircle, CheckCircle2, HelpCircle,
-  Contact, MessageSquare, StickyNote, UserPlus, MessageCircle, X, KeyRound
+  Contact, MessageSquare, StickyNote, UserPlus, MessageCircle, X, KeyRound, Globe
 } from 'lucide-react';
+import { SYSTEM_DIAGNOSTIC } from '../constants/branding';
+import SystemsDiagnosticPanel from './SystemsDiagnosticPanel';
 
 interface PendingConfirmation {
   title: string;
@@ -39,7 +41,7 @@ export default function GoogleWorkspaceHub() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [pendingConfirmation, setPendingConfirmation] = useState<PendingConfirmation | null>(null);
   const [confirmRunning, setConfirmRunning] = useState(false);
-  const [activeTab, setActiveTab] = useState<'gmail' | 'contacts' | 'chat' | 'keep' | 'drive' | 'calendar' | 'sheets' | 'docs' | 'tasks' | 'forms' | 'meet' | 'classroom' | 'slides' | 'zapier'>('gmail');
+  const [activeTab, setActiveTab] = useState<'gmail' | 'contacts' | 'chat' | 'keep' | 'drive' | 'calendar' | 'sheets' | 'docs' | 'tasks' | 'forms' | 'meet' | 'classroom' | 'slides' | 'zapier' | 'diagnostics'>('gmail');
 
   // Interactive Data States
   const [driveFiles, setDriveFiles] = useState<any[]>([]);
@@ -84,7 +86,7 @@ export default function GoogleWorkspaceHub() {
     {
       id: '2',
       title: 'Emergency Readiness Relief Supplies Staging',
-      content: 'Long Beach / Compton relief depot staging scheduled for weekend shipment of essential non-perishables.',
+      content: 'Watts / Compton / Paramount relief depot staging scheduled for weekend shipment of essential non-perishables.',
       date: new Date().toLocaleDateString()
     }
   ]);
@@ -135,9 +137,19 @@ export default function GoogleWorkspaceHub() {
     try {
       const result = await signInWithGoogleWorkspace();
       if (result) {
+        const signedInEmail = result.user.email?.toLowerCase() || '';
+        if (signedInEmail !== SYSTEM_DIAGNOSTIC.primaryAdminEmail) {
+          await logoutWorkspace();
+          setUser(null);
+          setToken(null);
+          setLoginError(
+            `Account Isolation Policy: "${result.user.email}" is not authorized for APWTH™ Workspace access. Keep personal Gmail, legacy employer, iCloud, OneDrive, and third-party vendor accounts separate — please sign in strictly with ${SYSTEM_DIAGNOSTIC.primaryAdminEmail}.`
+          );
+          return;
+        }
         setUser(result.user);
         setToken(result.accessToken);
-        showSuccessBanner("Google Workspace OAuth token active across all 12 connected APIs!");
+        showSuccessBanner(`Google Workspace OAuth token active for ${SYSTEM_DIAGNOSTIC.primaryAdminEmail} across all 12 connected APIs!`);
         await fetchActiveTabData();
       }
     } catch (err: any) {
@@ -659,6 +671,21 @@ export default function GoogleWorkspaceHub() {
         </div>
       )}
 
+      {/* Account Isolation & HubSpot CRM Sync Guardrail */}
+      <div className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+        <div className="text-slate-700 leading-relaxed">
+          <span className="font-semibold text-slate-900">Account Isolation Active:</span> Sign in &amp; sync (Google Workspace, AI Studio, HubSpot Gmail) strictly with{' '}
+          <span className="font-mono font-semibold text-emerald-700">{SYSTEM_DIAGNOSTIC.primaryAdminEmail}</span>. Personal Gmail, former Caltrans, iCloud, OneDrive &amp; vendor accounts remain excluded.
+        </div>
+        <button
+          type="button"
+          onClick={() => setActiveTab('diagnostics')}
+          className="text-emerald-700 hover:underline font-semibold whitespace-nowrap shrink-0 cursor-pointer text-left sm:text-right"
+        >
+          View DNS, IAM &amp; HubSpot Checklist
+        </button>
+      </div>
+
       {/* Tabs for Workspace Tools */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-2 border-b border-slate-200 no-scrollbar">
         {[
@@ -676,6 +703,7 @@ export default function GoogleWorkspaceHub() {
           { id: 'classroom', label: 'Google Classroom', icon: GraduationCap },
           { id: 'slides', label: 'Google Slides', icon: Presentation },
           { id: 'zapier', label: 'Zapier & Pinterest AI', icon: Sparkles },
+          { id: 'diagnostics', label: 'Systems & DNS', icon: Globe },
         ].map(tab => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -698,6 +726,11 @@ export default function GoogleWorkspaceHub() {
 
       {/* Main Workspace Tool Viewport */}
       <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-5">
+
+        {/* Systems, DNS & Account Governance Diagnostic View */}
+        {activeTab === 'diagnostics' && (
+          <SystemsDiagnosticPanel />
+        )}
         
         {/* Zapier & Pinterest AI View */}
         {activeTab === 'zapier' && (
@@ -751,7 +784,7 @@ export default function GoogleWorkspaceHub() {
                 <span className="text-[10px] font-extrabold uppercase tracking-widest text-amber-400 bg-amber-950 px-2.5 py-0.5 rounded-full border border-amber-800">
                   APWTH AUTOMATION DIAGNOSTIC
                 </span>
-                <span className="text-xs text-slate-400 font-mono">Executive Director Account</span>
+                <span className="text-xs text-slate-400 font-mono">APWTH™ Admin Account</span>
               </div>
               <h4 className="text-sm font-bold text-slate-100">3 Blocking Launch Errors &amp; Exact Fixes</h4>
               <p className="text-xs text-slate-300 leading-relaxed">

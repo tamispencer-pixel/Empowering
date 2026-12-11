@@ -34,8 +34,8 @@ export const APWTH_LOCATIONS: LocationFacility[] = [
     lng: -118.2528,
     phone: '(323) 588-2066 · (213) 222-8074',
     hours: 'Admin: Mon, Wed & Fri 9:00 AM - 2:00 PM · Field: Tue & Thu (By Appointment Only)',
-    description: `Main administrative office led by Founder & Executive Director ${BRAND.founder}. Multi-city intake, court compliance sign-offs, contracts, and executive consultations.`,
-    services: ['Court Diversion Verification', 'Centralized Intake', 'Administrative Records', 'Executive Director Consultations'],
+    description: `Main administrative office of ${BRAND.name} (${BRAND.acronym}). Multi-city intake, court compliance sign-offs, contracts, and administrative consultations.`,
+    services: ['Court Diversion Verification', 'Centralized Intake', 'Administrative Records', 'Administrative Consultations'],
     badgeColor: '#059669' // emerald
   },
   {
@@ -88,7 +88,7 @@ export const APWTH_LOCATIONS: LocationFacility[] = [
     name: "Emergency Relief & Disaster Response Depot",
     category: 'Emergency',
     address: '1900 E. Artesia Blvd',
-    city: 'Long Beach / Compton Border, CA',
+    city: 'Compton / Paramount Corridor, CA',
     zip: '90805',
     lat: 33.8745,
     lng: -118.1690,

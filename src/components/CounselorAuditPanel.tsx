@@ -27,7 +27,7 @@ export default function CounselorAuditPanel({ submissions }: CounselorAuditPanel
   const [selectedEmail, setSelectedEmail] = useState<string>('');
   
   // Counselor Session Log Form State
-  const [logCounselor, setLogCounselor] = useState('Executive Director');
+  const [logCounselor, setLogCounselor] = useState('APWTH™ Counselor');
   const [logProgram, setLogProgram] = useState('Prop 36');
   const [logDate, setLogDate] = useState(new Date().toISOString().split('T')[0]);
   const [logHours, setLogHours] = useState(2);
@@ -134,7 +134,7 @@ export default function CounselorAuditPanel({ submissions }: CounselorAuditPanel
     try {
       await updateDoc(doc(db, 'daily_checkins', checkInId), {
         adminReviewStatus: 'Reviewed',
-        reviewedBy: 'Executive Director',
+        reviewedBy: 'APWTH™ Administration',
         reviewedAt: new Date().toISOString()
       });
     } catch (err) {

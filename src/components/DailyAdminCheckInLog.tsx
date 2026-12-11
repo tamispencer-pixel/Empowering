@@ -96,7 +96,7 @@ export default function DailyAdminCheckInLog({
     try {
       await addDoc(collection(db, 'admin_daily_checkins'), {
         date,
-        adminName: currentUser?.displayName || 'Executive Director',
+        adminName: currentUser?.displayName || 'APWTH™ Administration',
         adminEmail: currentUser?.email || 'tamispencer@apwth.org',
         primaryObjective: primaryObjective.trim(),
         status,
@@ -229,7 +229,7 @@ export default function DailyAdminCheckInLog({
               <h3 className="font-bold text-base text-slate-800">Record Today's Administrative Check-In</h3>
             </div>
             <span className="text-xs text-slate-500 font-mono">
-              Admin: {currentUser?.displayName || 'Executive Director'}
+              Admin: {currentUser?.displayName || 'APWTH™ Administration'}
             </span>
           </div>
 

@@ -9,13 +9,14 @@ import {
 } from 'firebase/auth';
 import { LogIn, Loader2, AlertCircle, Shield, Lock, KeyRound, CheckCircle2 } from 'lucide-react';
 import APWTHLogo from './APWTHLogo';
-import { BRAND } from '../constants/branding';
+import CredentialTrustBar from './CredentialTrustBar';
+import { BRAND, SYSTEM_DIAGNOSTIC } from '../constants/branding';
 
 interface LoginFormProps {
   onSuccess: () => void;
 }
 
-const APPROVED_ADMIN_EMAILS = ['tamispencer@apwth.org'];
+const APPROVED_ADMIN_EMAILS: string[] = [SYSTEM_DIAGNOSTIC.primaryAdminEmail];
 
 export default function LoginForm({ onSuccess }: LoginFormProps) {
   const [email, setEmail] = useState('');
@@ -37,7 +38,7 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
 
       if (!APPROVED_ADMIN_EMAILS.includes(userEmail)) {
         await signOut(auth);
-        setError('Access Denied: Please select your authorized Executive Director Google account.');
+        setError(`Access Denied: Sign in strictly with ${SYSTEM_DIAGNOSTIC.primaryAdminEmail}. Personal Gmail, legacy employer, iCloud, OneDrive, and third-party vendor emails are intentionally excluded.`);
         return;
       }
 
@@ -75,7 +76,7 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
       }
 
       if (!APPROVED_ADMIN_EMAILS.includes(normalizedEmail)) {
-        setError('Access Denied: Only authorized Executive Director administrator accounts are eligible for password recovery.');
+        setError('Access Denied: Only authorized APWTH™ administrator accounts are eligible for password recovery.');
         setLoading(false);
         return;
       }
@@ -110,7 +111,7 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
 
       if (!APPROVED_ADMIN_EMAILS.includes(userEmail)) {
         await signOut(auth);
-        setError('Access Denied: This account is not authorized as an APWTH Executive Director administrator.');
+        setError('Access Denied: This account is not authorized as an APWTH™ administrator.');
         return;
       }
 
@@ -144,11 +145,11 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
           <span>{BRAND.acronym} Secure Portal · Est. {BRAND.foundedYear}</span>
         </div>
         <h2 className="text-xl font-bold font-sans text-slate-800 tracking-tight mt-1">
-          {isResetMode ? 'Reset Administrator Password' : `${BRAND.founder} · Admin Sign In`}
+          {isResetMode ? 'Reset Administrator Password' : `${BRAND.acronym} · Admin Sign In`}
         </h2>
         <p className="text-xs text-slate-500 max-w-xs leading-relaxed">
           {isResetMode
-            ? 'Enter your authorized Executive Director email address to receive an official, encrypted Firebase password reset link.'
+            ? 'Enter your authorized APWTH™ administrator email address to receive an official, encrypted Firebase password reset link.'
             : 'Authorized personnel only. Access to confidential client records, court diversion rosters, and compliance dashboards is strictly monitored and audited.'}
         </p>
       </div>
@@ -297,13 +298,10 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
         </>
       )}
 
-      <div className="mt-6 pt-4 border-t border-slate-100 w-full text-center space-y-1.5">
-        <div className="flex items-center justify-center gap-1.5 text-[10px] text-slate-400 font-mono">
-          <Lock className="h-3 w-3 text-slate-400" />
-          <span>Zero-Trust Security · NPI# {BRAND.identifiers.npi} · {BRAND.identifiers.dnb}</span>
-        </div>
+      <div className="mt-6 pt-4 border-t border-slate-100 w-full text-center space-y-2">
+        <CredentialTrustBar tone="light" compact className="justify-center" />
         <p className="text-[11px] text-slate-400">
-          Only approved {BRAND.name} ({BRAND.acronym}) accounts can access confidential records.
+          Authorized access uses <span className="font-mono text-slate-600">{SYSTEM_DIAGNOSTIC.primaryAdminEmail}</span> only. Personal Gmail, former-employer, and consumer cloud emails remain strictly separated.
         </p>
         <div className="flex items-center justify-center gap-2 text-[10px] font-semibold text-emerald-700">
           <a href="#privacy" className="hover:underline">Privacy Policy</a>

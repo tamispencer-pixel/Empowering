@@ -156,7 +156,7 @@ export default function ProgramCalendar() {
       status,
       googleCalendarEventId: googleEventId,
       syncedToGoogle: synced,
-      createdBy: currentUser?.email || 'Executive Director',
+      createdBy: currentUser?.email || 'APWTH Administration',
       createdAt: new Date().toISOString()
     };
 
@@ -270,7 +270,7 @@ export default function ProgramCalendar() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
           <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-700 block">
-            {BRAND.name} ({BRAND.acronym}) · {BRAND.founder} · Est. {BRAND.foundedYear} · NPI# {BRAND.identifiers.npi}
+            {BRAND.name} ({BRAND.acronym}) · Est. {BRAND.foundedYear} · NPI# {BRAND.identifiers.npi}
           </span>
           <h1 className="text-2xl font-bold font-sans text-slate-800 tracking-tight flex items-center gap-2 mt-0.5">
             <CalendarIcon className="h-6 w-6 text-emerald-600" />
@@ -365,7 +365,7 @@ export default function ProgramCalendar() {
         </div>
 
         <div className="text-xs font-bold text-slate-500 hidden sm:block">
-          Account: <span className="font-mono text-slate-800">{currentUser?.email || 'Executive Director'}</span>
+          Account: <span className="font-mono text-slate-800">{currentUser?.email || 'APWTH Administration'}</span>
         </div>
       </div>
 
@@ -378,7 +378,7 @@ export default function ProgramCalendar() {
               <span className="text-[10px] font-extrabold uppercase tracking-widest text-rose-400 bg-rose-950 px-2.5 py-1 rounded-full border border-rose-800">
                 ADMINISTRATIVE VIDEO &amp; ZOOM SYNC
               </span>
-              <span className="text-xs text-slate-400 font-mono">{currentUser?.email || 'Executive Director'}</span>
+              <span className="text-xs text-slate-400 font-mono">{currentUser?.email || 'APWTH Administration'}</span>
             </div>
             <h2 className="text-lg font-bold">Zoom Meeting &amp; YouTube Partner Video Readiness Guide</h2>
             <p className="text-xs text-slate-300 leading-relaxed max-w-3xl">
@@ -412,7 +412,7 @@ export default function ProgramCalendar() {
                 Link your APWTH YouTube channel or video creators to your authorized Google Ads account to enable organic view tracking, custom remarketing segments, and video ads.
               </p>
               <ul className="text-xs text-slate-600 space-y-1.5 list-disc pl-4">
-                <li>Log in to <strong>YouTube Studio</strong> using your Executive Director Google account.</li>
+                <li>Log in to <strong>YouTube Studio</strong> using your authorized {BRAND.acronym} Google account.</li>
                 <li>Navigate to <strong>Settings</strong> &rarr; <strong>Channel</strong> &rarr; <strong>Advanced settings</strong>.</li>
                 <li>Select <strong>Link Account</strong> and enter your Google Ads Customer ID.</li>
               </ul>

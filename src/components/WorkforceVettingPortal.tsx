@@ -13,7 +13,7 @@ export interface VettedCandidate {
   fullName: string;
   phone: string;
   email: string;
-  assignedFacilityType: 'Shower House Maintenance' | 'Bath House Attendant' | 'Sanitation & Laundry Operator' | 'Hospitality & Guest Check-In' | 'Site Security & Peacekeeper';
+  assignedFacilityType: 'Facility Maintenance' | 'Bath House Attendant' | 'Sanitation & Linen Operator' | 'Hospitality & Guest Check-In' | 'Site Security & Peacekeeper';
   housingStatus: 'Unhoused / In Transition' | 'Formerly Unhoused' | 'APWTH Re-entry Housing Resident' | 'Local Community Resident';
   vettingStage: 'Initial Intake' | 'Behavioral Screening Passed' | 'Background Review' | 'Conduct Code Signed' | 'Active Training' | 'Deployed on Shift';
   behavioralAssessmentNotes: string;
@@ -29,13 +29,13 @@ export const INITIAL_CANDIDATES: VettedCandidate[] = [
     fullName: "Darnell Washington",
     phone: "(310) 555-0182",
     email: "dwashington.la@gmail.com",
-    assignedFacilityType: "Shower House Maintenance",
+    assignedFacilityType: "Facility Maintenance",
     housingStatus: "Formerly Unhoused",
     vettingStage: "Deployed on Shift",
-    behavioralAssessmentNotes: "Demonstrates calm, respectful demeanor. Completed 30 days transitional living with zero behavioral incidents. Skilled in plumbing repairs and commercial sanitization.",
+    behavioralAssessmentNotes: "Demonstrates calm, respectful demeanor. Completed 30 days transitional living with zero behavioral incidents. Skilled in facility repairs and commercial sanitization.",
     conductAgreementSigned: true,
     spiritualSupportRequested: true,
-    assignedProperty: "Manchester Express Wash Site (Near SoFi)",
+    assignedProperty: "Manchester Community Bath House (Inglewood)",
     dateScreened: "2026-11-04",
     status: "Approved"
   },
@@ -43,13 +43,13 @@ export const INITIAL_CANDIDATES: VettedCandidate[] = [
     fullName: "Marcus 'Trey' Johnson",
     phone: "(323) 555-0941",
     email: "trey.j.reentry@outlook.com",
-    assignedFacilityType: "Sanitation & Laundry Operator",
+    assignedFacilityType: "Sanitation & Linen Operator",
     housingStatus: "APWTH Re-entry Housing Resident",
     vettingStage: "Active Training",
     behavioralAssessmentNotes: "Prop 36 graduate with perfect attendance. Shows deep humility and desire to give back. Signed code of conduct adhering to peaceful conflict resolution.",
     conductAgreementSigned: true,
     spiritualSupportRequested: true,
-    assignedProperty: "Century Boulevard Commercial Laundromat",
+    assignedProperty: "Century Blvd Community Bath House (Inglewood)",
     dateScreened: "2026-11-06",
     status: "Approved"
   },
@@ -63,7 +63,7 @@ export const INITIAL_CANDIDATES: VettedCandidate[] = [
     behavioralAssessmentNotes: "Former medical receptionist. Exceptional empathy and hospitality. Experienced in de-escalation, welcoming unhoused participants with love and respect.",
     conductAgreementSigned: true,
     spiritualSupportRequested: true,
-    assignedProperty: "Crenshaw Boulevard Therapeutic Center",
+    assignedProperty: "Crenshaw Blvd Community Wellness Center",
     dateScreened: "2026-10-29",
     status: "Approved"
   },
@@ -77,7 +77,7 @@ export const INITIAL_CANDIDATES: VettedCandidate[] = [
     behavioralAssessmentNotes: "Currently residing at transitional shelter. Fully cleared behavioral assessment: gentle, firm, respectful. Pledged to uphold prayer-guided, non-belligerent atmosphere.",
     conductAgreementSigned: true,
     spiritualSupportRequested: false,
-    assignedProperty: "Prairie Avenue Sports & Athlete Recovery",
+    assignedProperty: "Prairie Ave Community & Youth Pavilion",
     dateScreened: "2026-11-08",
     status: "In Review"
   }
@@ -96,9 +96,9 @@ export default function WorkforceVettingPortal() {
   const [formName, setFormName] = useState('');
   const [formPhone, setFormPhone] = useState('');
   const [formEmail, setFormEmail] = useState('');
-  const [formRole, setFormRole] = useState<VettedCandidate['assignedFacilityType']>('Shower House Maintenance');
+  const [formRole, setFormRole] = useState<VettedCandidate['assignedFacilityType']>('Facility Maintenance');
   const [formHousing, setFormHousing] = useState<VettedCandidate['housingStatus']>('Unhoused / In Transition');
-  const [formProperty, setFormProperty] = useState('Manchester Express Wash Site (Near SoFi)');
+  const [formProperty, setFormProperty] = useState('Manchester Community Bath House (Inglewood)');
   const [formNotes, setFormNotes] = useState('');
   const [formConductAgreed, setFormConductAgreed] = useState(true);
   const [formPrayerSupport, setFormPrayerSupport] = useState(true);
@@ -150,7 +150,7 @@ export default function WorkforceVettingPortal() {
       assignedFacilityType: formRole,
       housingStatus: formHousing,
       vettingStage: 'Behavioral Screening Passed',
-      behavioralAssessmentNotes: formNotes || "Screened by Executive Director. Acknowledged behavioral charter and commitment to maintaining respectful bath house environment.",
+      behavioralAssessmentNotes: formNotes || "Screened by APWTH Administration. Acknowledged behavioral charter and commitment to maintaining respectful bath house environment.",
       conductAgreementSigned: formConductAgreed,
       spiritualSupportRequested: formPrayerSupport,
       assignedProperty: formProperty,
@@ -202,7 +202,7 @@ export default function WorkforceVettingPortal() {
             Facility Maintenance Staffing &amp; Vetting Roster
           </h1>
           <p className="text-xs md:text-sm text-slate-300 max-w-2xl leading-relaxed">
-            Directed by {BRAND.founder} (Est. {BRAND.foundedYear}). Creating dignified employment for unhoused, youth, construction trades, and community participants maintaining bath houses and recovery centers across multi-city corridors.
+            Established {BRAND.foundedYear} · {BRAND.name} ({BRAND.acronym}). Creating dignified employment for unhoused, youth, construction trades, and community participants maintaining LA County bath houses and recovery centers across {BRAND.serviceReach.laCountyCities.join(', ')} and {BRAND.serviceReach.multiStates.join(', ')}.
           </p>
         </div>
 
@@ -262,7 +262,7 @@ export default function WorkforceVettingPortal() {
               <span>Sanitation &amp; Pride</span>
             </div>
             <p className="text-[11px] text-slate-600 leading-relaxed">
-              Maintain pristine shower suites, clean towel service, and hygienic laundry cycles with commercial-grade diligence.
+              Maintain pristine community suites, clean towel service, and hygienic facility standards with commercial-grade diligence.
             </p>
           </div>
 
@@ -297,9 +297,9 @@ export default function WorkforceVettingPortal() {
             className="text-xs font-semibold border border-slate-200 rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
           >
             <option value="all">All Maintenance Roles</option>
-            <option value="Shower House Maintenance">Shower House Maintenance</option>
+            <option value="Facility Maintenance">Facility Maintenance</option>
             <option value="Bath House Attendant">Bath House Attendant</option>
-            <option value="Sanitation & Laundry Operator">Sanitation &amp; Laundry Operator</option>
+            <option value="Sanitation & Linen Operator">Sanitation &amp; Linen Operator</option>
             <option value="Hospitality & Guest Check-In">Hospitality &amp; Guest Check-In</option>
             <option value="Site Security & Peacekeeper">Site Security &amp; Peacekeeper</option>
           </select>
@@ -336,7 +336,7 @@ export default function WorkforceVettingPortal() {
             Active Staffing Candidates ({filteredCandidates.length})
           </span>
           <span className="text-[10px] text-slate-400 font-mono">
-            Directly Linked to Converted Facilities
+            Directly Linked to LA County Community Facilities
           </span>
         </div>
 
@@ -467,9 +467,9 @@ export default function WorkforceVettingPortal() {
                     onChange={(e) => setFormRole(e.target.value as any)}
                     className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white font-medium"
                   >
-                    <option value="Shower House Maintenance">Shower House Maintenance</option>
+                    <option value="Facility Maintenance">Facility Maintenance</option>
                     <option value="Bath House Attendant">Bath House Attendant</option>
-                    <option value="Sanitation & Laundry Operator">Sanitation &amp; Laundry Operator</option>
+                    <option value="Sanitation & Linen Operator">Sanitation &amp; Linen Operator</option>
                     <option value="Hospitality & Guest Check-In">Hospitality &amp; Guest Check-In</option>
                     <option value="Site Security & Peacekeeper">Site Security &amp; Peacekeeper</option>
                   </select>
@@ -490,10 +490,10 @@ export default function WorkforceVettingPortal() {
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Assigned Converted Facility</label>
+                <label className="block font-bold text-slate-700 mb-1">Assigned Community Facility</label>
                 <input
                   type="text"
-                  placeholder="e.g. Manchester Express Wash Site (Near SoFi)"
+                  placeholder="e.g. Manchester Community Bath House (Inglewood)"
                   value={formProperty}
                   onChange={(e) => setFormProperty(e.target.value)}
                   className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white"

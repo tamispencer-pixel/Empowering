@@ -116,7 +116,7 @@ export default function EmergencyReadinessRegistry() {
               <Truck className="h-4 w-4 text-emerald-600" />
               <span>Next Steps in the Deployment Pipeline</span>
             </div>
-            <p>1. Background and credential review by the Executive Director.</p>
+            <p>1. Background and credential review by {BRAND.adminLabel}.</p>
             <p>2. FEMA and Red Cross prerequisite training scheduling.</p>
             <p>3. Direct mobilization alert when active relief deployments are authorized.</p>
           </div>
@@ -152,7 +152,7 @@ export default function EmergencyReadinessRegistry() {
             Emergency Readiness Registry
           </h1>
           <p className="text-xs md:text-sm text-slate-500 mt-1 leading-relaxed">
-            Register with {BRAND.name} ({BRAND.founder}) for disaster relief, crisis intervention, and multi-city emergency deployments. Personnel receive federal training scheduling and mobilization alerts.
+            Register with {BRAND.name} ({BRAND.acronym}) for disaster relief, crisis intervention, and multi-city/multi-state emergency deployments across {BRAND.serviceReach.laCountyCities.join(', ')} and {BRAND.serviceReach.multiStates.join(', ')}. Personnel receive federal training scheduling and mobilization alerts.
           </p>
         </div>
       </div>

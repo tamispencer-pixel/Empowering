@@ -4,6 +4,7 @@ import {
   ChevronDown, ChevronUp, Clock, Eye, Activity, ShieldAlert,
   Server, KeyRound, Database
 } from 'lucide-react';
+import { SYSTEM_DIAGNOSTIC } from '../constants/branding';
 
 export interface SecurityGuardItem {
   id: string;
@@ -79,11 +80,11 @@ export default function SecurityStatusIndicator({
         lastSecurityAuditDate: "2026-08-31T15:26:00-07:00",
         lastSecurityAuditFormatted: "August 31, 2026 at 3:26 PM PDT",
         lastVerificationTimestamp: new Date().toISOString(),
-        superAdminEmail: "Executive Director (Authorized Admin)",
+        superAdminEmail: "APWTH™ Administration (Authorized Admin)",
         publicRegistrationAllowed: false,
         firestoreRuleMode: "Strict Role Whitelist & Schema Validation",
         activeGuards: [
-          { id: "zero_trust", name: "Zero-Trust Enforcement", status: "Active", verified: true, description: "All client database access requires approved Executive Director authentication." },
+          { id: "zero_trust", name: "Zero-Trust Enforcement", status: "Active", verified: true, description: "All client database access requires approved APWTH™ Administrator authentication." },
           { id: "registration_lock", name: "Public Self-Registration", status: "Disabled", verified: true, description: "createUserWithEmailAndPassword and public administrator sign-up portals permanently purged." },
           { id: "firestore_rules", name: "Firestore Zero-Trust Rules", status: "Enforced", verified: true, description: "Private collections locked to approved admin; public forms restricted to create-only schema validation." },
           { id: "anti_exfiltration", name: "Anti-Exfiltration Shields", status: "Armed", verified: true, description: "Direct printing interception and clipboard extraction guards active." }
@@ -179,7 +180,7 @@ export default function SecurityStatusIndicator({
               </span>
               <span className="hidden sm:inline text-slate-600">•</span>
               <span className="text-slate-400 text-[11px]">
-                Administrator: <span className="font-mono text-slate-200 font-semibold">{data?.superAdminEmail || "Executive Director"}</span>
+                Administrator: <span className="font-mono text-slate-200 font-semibold">{data?.superAdminEmail || "APWTH™ Administration"}</span>
               </span>
             </div>
           </div>
@@ -287,19 +288,19 @@ export default function SecurityStatusIndicator({
 
             <div className="space-y-1">
               <span className="text-[10px] font-mono uppercase text-slate-400 block font-semibold">
-                Super-Admin Principal
+                Super-Admin &amp; Account Isolation
               </span>
               <span className="text-slate-200 font-mono text-[11px]">
-                {data?.superAdminEmail || "Executive Director"}
+                {SYSTEM_DIAGNOSTIC.primaryAdminEmail} (Personal/Legacy Excluded)
               </span>
             </div>
 
             <div className="space-y-1">
               <span className="text-[10px] font-mono uppercase text-slate-400 block font-semibold">
-                Data Encryption Standard
+                Cloud Project &amp; {SYSTEM_DIAGNOSTIC.domain} Auth
               </span>
-              <span className="text-slate-200 font-medium">
-                AES-256 / SSL TLS 1.3
+              <span className="text-slate-200 font-medium font-mono text-[11px]">
+                GCP {SYSTEM_DIAGNOSTIC.cloudProjectNumber} · Proofpoint/Google MX · DKIM Check Pending
               </span>
             </div>
           </div>

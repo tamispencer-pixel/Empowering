@@ -4,6 +4,7 @@ import { collection, addDoc } from 'firebase/firestore';
 import { ProgramStatus } from '../types';
 import { Send, CheckCircle2, Heart, Shield, Clock, Flame, Truck, Users, Award, AlertTriangle } from 'lucide-react';
 import { BRAND } from '../constants/branding';
+import CredentialTrustBar from './CredentialTrustBar';
 
 export default function VolunteerSignup() {
   const [name, setName] = useState('');
@@ -103,7 +104,7 @@ export default function VolunteerSignup() {
             Application Submitted Successfully!
           </h2>
           <p className="text-slate-600 max-w-md mx-auto text-sm leading-relaxed">
-            Thank you for applying to support <span className="font-semibold text-slate-800">{BRAND.name} ({BRAND.acronym})</span>. Your credentials and availability are securely transmitted to Executive Director {BRAND.founder} and our administrative team.
+            Thank you for applying to support <span className="font-semibold text-slate-800">{BRAND.name} ({BRAND.acronym})</span>. Your credentials and availability are securely transmitted to {BRAND.adminLabel}.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4 text-xs text-slate-500 font-sans">
             <div className="flex items-center gap-1">
@@ -137,15 +138,16 @@ export default function VolunteerSignup() {
           />
           <span className="absolute -top-1 -right-1 bg-white border border-slate-200 rounded px-0.5 text-[8px] font-bold text-slate-700">™</span>
         </div>
-        <div>
+        <div className="space-y-1">
           <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-700 block">
-            {BRAND.name} ({BRAND.acronym}) · Est. {BRAND.foundedYear} · NPI# {BRAND.identifiers.npi} · {BRAND.identifiers.dnb}
+            {BRAND.name} ({BRAND.acronym}) · Est. {BRAND.foundedYear}
           </span>
           <h1 className="text-2xl font-bold font-sans text-slate-800 tracking-tight flex items-center gap-2">
             Volunteer &amp; Counselor Application
           </h1>
-          <p className="text-sm text-slate-500 mt-1 leading-relaxed">
-            Join our multi-city supportive framework led by {BRAND.founder}. Applications are private, secured, and reviewed under strict confidentiality.
+          <CredentialTrustBar tone="light" compact className="pt-0.5" />
+          <p className="text-sm text-slate-500 pt-1 leading-relaxed">
+            Join our multi-city supportive framework ({BRAND.serviceReach.laCountyCities.join(', ')}) and multi-state network ({BRAND.serviceReach.multiStates.join(', ')}). Applications are private, secured, and reviewed under strict confidentiality.
           </p>
         </div>
       </div>

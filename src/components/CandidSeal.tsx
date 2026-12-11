@@ -13,6 +13,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { BRAND } from '../constants/branding';
+import CredentialTrustBar from './CredentialTrustBar';
 
 interface CandidSealProps {
   className?: string;
@@ -50,7 +51,7 @@ export default function CandidSeal({ className = '', variant = 'badge' }: Candid
     status: 'Active & Verified',
     candidUrl: 'https://www.guidestar.org/profile/68-0639086',
     shareUrl: 'https://apwth.org',
-    outreachSample: `${BRAND.name} (${BRAND.acronym}) has earned the 2026 Candid Platinum Seal of Transparency! Est. 2006 · Serving Los Angeles County multi-cities & CA, OH, FL, AZ, MS · EIN ${BRAND.identifiers.ein} · NPI# ${BRAND.identifiers.npi}. Learn more at https://apwth.org`,
+    outreachSample: `${BRAND.name} (${BRAND.acronym}) has earned the 2026 Candid Platinum Seal of Transparency! Est. 2006 · Serving ${BRAND.serviceReach.laCountyCities.join(', ')} & CA, OH, FL, AZ, MS · EIN ${BRAND.identifiers.ein} · NPI# ${BRAND.identifiers.npi}. Learn more at https://apwth.org`,
   };
 
   const handleCopy = (key: string, text: string) => {
@@ -155,11 +156,9 @@ export default function CandidSeal({ className = '', variant = 'badge' }: Candid
           <div className="space-y-1 text-xs min-w-0">
             <div className="font-extrabold text-slate-900">{sealDetails.organization}</div>
             <div className="text-[11px] text-slate-600">
-              Founder &amp; Executive Director: <strong>{BRAND.founder}</strong>
+              501(c)(3) Nonprofit Organization · Est. {BRAND.foundedYear}
             </div>
-            <div className="text-[10px] font-mono text-slate-500">
-              EIN {BRAND.identifiers.ein} · NPI# {BRAND.identifiers.npi} · {BRAND.identifiers.dnb}
-            </div>
+            <CredentialTrustBar tone="light" compact className="pt-0.5" />
             <div className="text-emerald-700 font-bold flex items-center gap-1 text-[11px] pt-0.5">
               <ShieldCheck className="h-3.5 w-3.5" />
               <span>{sealDetails.sealLevel} · Verified Active</span>

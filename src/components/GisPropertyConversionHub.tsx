@@ -6,10 +6,10 @@ import { APIProvider, Map, AdvancedMarker, Pin, InfoWindow } from '@vis.gl/react
 import { 
   Building2, Droplets, Dumbbell, Home, MapPin, Search, Plus, 
   Sparkles, CheckCircle2, ShieldCheck, Wrench, Clock,
-  Navigation, AlertCircle, Briefcase, Heart, Hammer
+  Navigation, AlertCircle, Briefcase, Heart, Hammer, Edit3, Lock
 } from 'lucide-react';
 import { logSystemAction } from '../utils/logger';
-import { BRAND } from '../constants/branding';
+import { BRAND, SYSTEM_DIAGNOSTIC } from '../constants/branding';
 
 export type PropertyStatus = 'Vacant' | 'Under Conversion' | 'Active Operational';
 
@@ -21,9 +21,9 @@ export interface GisPropertyItem {
   zip: string;
   latitude: number;
   longitude: number;
-  propertyType: 'Old Car Wash' | 'Laundromat' | 'Vacant Building' | 'Vacant Apartment Building' | 'Commercial Warehouse';
-  proposedConversion: 'Shower & Bath House' | 'Therapeutic Recovery Center' | 'Sports & Athlete Wellness Pavilion' | 'Transitional Living Units';
-  waterDrainageInfrastructure: 'High-Capacity Car Wash Drainage' | 'Commercial Laundromat Multi-Line' | 'Standard Commercial' | 'Municipal Assessment Needed';
+  propertyType: 'Commercial Property' | 'Community Facility' | 'Multi-Unit Residence' | 'Warehouse Facility' | 'Annex Site';
+  proposedConversion: 'Community Bath House' | 'Supportive Wellness Center' | 'Community & Youth Pavilion' | 'Transitional Living Units';
+  waterDrainageInfrastructure: 'High-Capacity Commercial Utility' | 'Multi-Line Commercial Plumbing' | 'Standard Commercial' | 'Municipal Assessment Needed';
   status: PropertyStatus;
   subStage?: string;
   estimatedCapacity: number;
@@ -122,121 +122,178 @@ const STATUS_META: Record<PropertyStatus, {
   }
 };
 
-// Initial vetted candidate locations around Inglewood (near SoFi Stadium / Intuit Dome / Forum) and South LA
+// Initial vetted LA County Bath Houses & community facility locations across Inglewood, Compton, Watts, Pomona & Paramount
 export const INITIAL_GIS_PROPERTIES: GisPropertyItem[] = [
   {
-    propertyName: "Manchester Express Wash Site (Near SoFi & Forum)",
+    propertyName: "Manchester Community Bath House & Hygiene Center",
     address: "3810 W. Manchester Blvd",
     city: "Inglewood, CA",
     zip: "90305",
     latitude: 33.9602,
     longitude: -118.3415,
-    propertyType: "Old Car Wash",
-    proposedConversion: "Shower & Bath House",
-    waterDrainageInfrastructure: "High-Capacity Car Wash Drainage",
+    propertyType: "Commercial Property",
+    proposedConversion: "Community Bath House",
+    waterDrainageInfrastructure: "High-Capacity Commercial Utility",
     status: "Under Conversion",
-    subStage: "Plumbing & Drain Interceptor Retrofit",
+    subStage: "Facility & Utility Retrofit",
     estimatedCapacity: 120,
-    proximityToInglewoodVenue: "0.9 miles from SoFi Stadium & Kia Forum",
+    proximityToInglewoodVenue: "Central Inglewood Transit Corridor",
     jobSlotsCreated: 14,
-    notes: "Former 4-bay drive-through wash with existing deep sand interceptors and commercial 4-inch water line. Ideal for 16 private shower suites, laundry stations, and intake desk.",
-    addedBy: "Executive Director",
+    notes: "Community bath house site featuring private hygiene suites, ADA accessible restrooms, and supportive intake navigation for LA County residents.",
+    addedBy: "APWTH Administration",
     dateAdded: "2026-11-10"
   },
   {
-    propertyName: "Century Boulevard Commercial Laundromat Facility",
+    propertyName: "Century Blvd Community Bath House & Resource Center",
     address: "4112 W. Century Blvd",
     city: "Inglewood, CA",
     zip: "90304",
     latitude: 33.9452,
     longitude: -118.3490,
-    propertyType: "Laundromat",
-    proposedConversion: "Shower & Bath House",
-    waterDrainageInfrastructure: "Commercial Laundromat Multi-Line",
+    propertyType: "Commercial Property",
+    proposedConversion: "Community Bath House",
+    waterDrainageInfrastructure: "Multi-Line Commercial Plumbing",
     status: "Vacant",
     subStage: "Site Inspection Ready",
     estimatedCapacity: 95,
-    proximityToInglewoodVenue: "1.2 miles southwest of Intuit Dome",
+    proximityToInglewoodVenue: "Century Blvd Service Corridor, Inglewood",
     jobSlotsCreated: 10,
-    notes: "Vacant industrial laundromat with heavy plumbing intact, 400-amp electrical panel, and commercial gas supply for high-volume instant water heating.",
-    addedBy: "Executive Director",
+    notes: "Proposed LA County community bath house and hygiene access hub with commercial utility capacity and participant support services.",
+    addedBy: "APWTH Administration",
     dateAdded: "2026-11-08"
   },
   {
-    propertyName: "Prairie Avenue Sports & Athlete Recovery Pavilion",
+    propertyName: "Prairie Ave Community & Youth Mentorship Pavilion",
     address: "3900 S. Prairie Ave",
     city: "Inglewood, CA",
     zip: "90305",
     latitude: 33.9488,
     longitude: -118.3440,
-    propertyType: "Commercial Warehouse",
-    proposedConversion: "Sports & Athlete Wellness Pavilion",
+    propertyType: "Warehouse Facility",
+    proposedConversion: "Community & Youth Pavilion",
     waterDrainageInfrastructure: "Standard Commercial",
     status: "Vacant",
     subStage: "Lease & Acquisition Outreach",
     estimatedCapacity: 160,
-    proximityToInglewoodVenue: "Walking distance to SoFi Stadium & Hollywood Park",
+    proximityToInglewoodVenue: "Prairie Ave Community Corridor, Inglewood",
     jobSlotsCreated: 22,
-    notes: "Vacant warehouse with high ceilings suitable for physical therapy, indoor training turf, sound healing, sports medicine workshops, and community youth mentorship with visiting athletes/entertainers.",
-    addedBy: "Executive Director",
+    notes: "Spacious community pavilion for youth mentorship, construction trades orientations, family wellness workshops, and community resource events.",
+    addedBy: "APWTH Administration",
     dateAdded: "2026-11-05"
   },
   {
-    propertyName: "Imperial Highway Vacant Apartment Building",
+    propertyName: "Imperial Highway Transitional Residence",
     address: "2815 W. Imperial Hwy",
     city: "Inglewood, CA",
     zip: "90303",
     latitude: 33.9312,
     longitude: -118.3225,
-    propertyType: "Vacant Apartment Building",
+    propertyType: "Multi-Unit Residence",
     proposedConversion: "Transitional Living Units",
     waterDrainageInfrastructure: "Standard Commercial",
     status: "Vacant",
     subStage: "Feasibility Review",
     estimatedCapacity: 48,
-    proximityToInglewoodVenue: "2.1 miles from Inglewood sports corridor",
+    proximityToInglewoodVenue: "South Inglewood Service Corridor",
     jobSlotsCreated: 8,
-    notes: "12-unit unoccupied residential building requiring cosmetic renovations and plumbing check for sober transitional housing suites and vetted maintenance crew residency.",
-    addedBy: "Executive Director",
+    notes: "12-unit residential property undergoing feasibility review for sober transitional housing suites and vetted workforce residency.",
+    addedBy: "APWTH Administration",
     dateAdded: "2026-11-02"
   },
   {
-    propertyName: "Crenshaw Boulevard Therapeutic Center & Holistic Spa",
+    propertyName: "Crenshaw Blvd Community Wellness & Support Center",
     address: "8420 S. Crenshaw Blvd",
     city: "Inglewood / South LA, CA",
     zip: "90305",
     latitude: 33.9625,
     longitude: -118.3308,
-    propertyType: "Vacant Building",
-    proposedConversion: "Therapeutic Recovery Center",
+    propertyType: "Community Facility",
+    proposedConversion: "Supportive Wellness Center",
     waterDrainageInfrastructure: "Standard Commercial",
     status: "Active Operational",
     subStage: "Serving Community Daily",
     estimatedCapacity: 75,
-    proximityToInglewoodVenue: "1.5 miles east of The Forum",
+    proximityToInglewoodVenue: "Crenshaw Corridor · Inglewood / South LA",
     jobSlotsCreated: 12,
-    notes: "Former medical clinic converted with partitioned consultation rooms, peaceful rear courtyard, and ADA restrooms. Active for trauma counseling, hydrotherapy, and prayer ministry.",
-    addedBy: "Executive Director",
+    notes: "Active center with private consultation suites, peaceful courtyard, and ADA restrooms serving trauma counseling, peer support, and prayer ministry.",
+    addedBy: "APWTH Administration",
     dateAdded: "2026-10-28"
   },
   {
-    propertyName: "Compton Boulevard Community Wash & Hygiene Hub",
+    propertyName: "Compton Blvd Community Bath House & Hygiene Hub",
     address: "612 W. Compton Blvd",
     city: "Compton, CA",
     zip: "90220",
     latitude: 33.8958,
     longitude: -118.2312,
-    propertyType: "Old Car Wash",
-    proposedConversion: "Shower & Bath House",
-    waterDrainageInfrastructure: "High-Capacity Car Wash Drainage",
+    propertyType: "Commercial Property",
+    proposedConversion: "Community Bath House",
+    waterDrainageInfrastructure: "High-Capacity Commercial Utility",
     status: "Under Conversion",
-    subStage: "Bay Conversion In-Progress",
+    subStage: "Site Development In-Progress",
     estimatedCapacity: 110,
-    proximityToInglewoodVenue: "Direct transit line to Inglewood / Compton Hub",
+    proximityToInglewoodVenue: "Direct transit line to Compton HQ",
     jobSlotsCreated: 16,
-    notes: "APWTH sister site connected with the Compton Administrative Base for daily hygiene access, clean clothing exchanges, and employment case management.",
-    addedBy: "Executive Director",
+    notes: "APWTH sister site connected with Compton Administrative Headquarters for daily hygiene access, clean clothing exchanges, and employment case management.",
+    addedBy: "APWTH Administration",
     dateAdded: "2026-10-20"
+  },
+  {
+    propertyName: "Watts Community Bath House & Relief Annex",
+    address: "1650 E. 103rd St Corridor",
+    city: "Watts, CA",
+    zip: "90002",
+    latitude: 33.9431,
+    longitude: -118.2435,
+    propertyType: "Annex Site",
+    proposedConversion: "Community Bath House",
+    waterDrainageInfrastructure: "High-Capacity Commercial Utility",
+    status: "Under Conversion",
+    subStage: "Multi-City Hygiene Expansion",
+    estimatedCapacity: 90,
+    proximityToInglewoodVenue: "Watts / South LA Transit Corridor",
+    jobSlotsCreated: 12,
+    notes: "Community hygiene suites, essential care kit distribution, and family resource navigation serving Watts and adjacent LA County residents.",
+    addedBy: "APWTH Administration",
+    dateAdded: "2026-11-12"
+  },
+  {
+    propertyName: "Pomona Valley Community Bath House & Recovery Hub",
+    address: "1120 E. Holt Ave Corridor",
+    city: "Pomona, CA",
+    zip: "91767",
+    latitude: 34.0619,
+    longitude: -117.7305,
+    propertyType: "Community Facility",
+    proposedConversion: "Community Bath House",
+    waterDrainageInfrastructure: "Multi-Line Commercial Plumbing",
+    status: "Vacant",
+    subStage: "Multi-City Expansion Assessment",
+    estimatedCapacity: 85,
+    proximityToInglewoodVenue: "East LA County / Pomona Valley AJCC Corridor",
+    jobSlotsCreated: 10,
+    notes: "Community hygiene access, sober living intake, court-diversion navigation, and Pomona Valley AJCC workforce OJT referrals.",
+    addedBy: "APWTH Administration",
+    dateAdded: "2026-11-14"
+  },
+  {
+    propertyName: "Paramount Community Bath House & Re-Entry Station",
+    address: "7820 E. Alondra Blvd Corridor",
+    city: "Paramount, CA",
+    zip: "90723",
+    latitude: 33.8895,
+    longitude: -118.1598,
+    propertyType: "Annex Site",
+    proposedConversion: "Community Bath House",
+    waterDrainageInfrastructure: "High-Capacity Commercial Utility",
+    status: "Vacant",
+    subStage: "Multi-City Expansion Assessment",
+    estimatedCapacity: 80,
+    proximityToInglewoodVenue: "Compton / Paramount Hub Corridor",
+    jobSlotsCreated: 10,
+    notes: "Community bath house access providing private hygiene suites, supportive navigation, and construction trades workforce placement.",
+    addedBy: "APWTH Administration",
+    dateAdded: "2026-11-15"
   }
 ];
 
@@ -250,6 +307,7 @@ export default function GisPropertyConversionHub() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedProperty, setSelectedProperty] = useState<GisPropertyItem | null>(INITIAL_GIS_PROPERTIES[0]);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingProperty, setEditingProperty] = useState<GisPropertyItem | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
@@ -268,12 +326,12 @@ export default function GisPropertyConversionHub() {
   const [formZip, setFormZip] = useState('90305');
   const [formLat, setFormLat] = useState('33.9550');
   const [formLng, setFormLng] = useState('-118.3400');
-  const [formPropertyType, setFormPropertyType] = useState<GisPropertyItem['propertyType']>('Old Car Wash');
-  const [formConversion, setFormConversion] = useState<GisPropertyItem['proposedConversion']>('Shower & Bath House');
-  const [formDrainage, setFormDrainage] = useState<GisPropertyItem['waterDrainageInfrastructure']>('High-Capacity Car Wash Drainage');
+  const [formPropertyType, setFormPropertyType] = useState<GisPropertyItem['propertyType']>('Commercial Property');
+  const [formConversion, setFormConversion] = useState<GisPropertyItem['proposedConversion']>('Community Bath House');
+  const [formDrainage, setFormDrainage] = useState<GisPropertyItem['waterDrainageInfrastructure']>('High-Capacity Commercial Utility');
   const [formStatus, setFormStatus] = useState<PropertyStatus>('Vacant');
   const [formCapacity, setFormCapacity] = useState('80');
-  const [formProximity, setFormProximity] = useState('Near SoFi Stadium / Intuit Dome');
+  const [formProximity, setFormProximity] = useState('LA County Service Corridor');
   const [formJobs, setFormJobs] = useState('10');
   const [formNotes, setFormNotes] = useState('');
 
@@ -301,7 +359,7 @@ export default function GisPropertyConversionHub() {
         unsubSnapshot = undefined;
       }
 
-      const approvedAdmin = Boolean(user && user.email?.toLowerCase() === 'tamispencer@apwth.org');
+      const approvedAdmin = Boolean(user && user.email?.toLowerCase() === SYSTEM_DIAGNOSTIC.primaryAdminEmail);
       setIsAdmin(approvedAdmin);
 
       if (!approvedAdmin) {
@@ -316,20 +374,30 @@ export default function GisPropertyConversionHub() {
         q,
         (snapshot) => {
           if (!snapshot.empty) {
-            const list: GisPropertyItem[] = [];
+            const firestoreList: GisPropertyItem[] = [];
             snapshot.forEach((d) => {
               const rawData = d.data();
-              list.push({
+              firestoreList.push({
                 id: d.id,
                 ...rawData,
                 status: normalizePropertyStatus(rawData.status),
                 subStage: rawData.subStage || (rawData.status !== normalizePropertyStatus(rawData.status) ? rawData.status : undefined)
               } as GisPropertyItem);
             });
-            setProperties(list);
+            // Merge persisted Firestore items with unpersisted baseline LA County sites
+            const merged = [...firestoreList];
+            INITIAL_GIS_PROPERTIES.forEach((baseItem) => {
+              const existsInDb = firestoreList.some(
+                (dbItem) => dbItem.address.toLowerCase() === baseItem.address.toLowerCase()
+              );
+              if (!existsInDb) {
+                merged.push(baseItem);
+              }
+            });
+            setProperties(merged);
             setSelectedProperty(prev => {
-              if (!prev) return list[0];
-              const updatedMatch = list.find(p => p.id === prev.id || p.address === prev.address);
+              if (!prev) return merged[0];
+              const updatedMatch = merged.find(p => (p.id && p.id === prev.id) || p.address === prev.address);
               return updatedMatch || prev;
             });
           } else {
@@ -399,7 +467,7 @@ export default function GisPropertyConversionHub() {
           proximityToInglewoodVenue: prop.proximityToInglewoodVenue.slice(0, 160),
           jobSlotsCreated: prop.jobSlotsCreated,
           notes: prop.notes.slice(0, 1500),
-          addedBy: auth.currentUser?.email || 'tamispencer@apwth.org',
+          addedBy: auth.currentUser?.email || SYSTEM_DIAGNOSTIC.primaryAdminEmail,
           dateAdded: prop.dateAdded || new Date().toISOString().split('T')[0]
         };
         await addDoc(collection(db, 'gis_properties'), payload);
@@ -437,6 +505,45 @@ export default function GisPropertyConversionHub() {
     }
   };
 
+  const openAddModal = () => {
+    setEditingProperty(null);
+    setFormName('');
+    setFormAddress('');
+    setFormCity('Inglewood, CA');
+    setFormZip('90305');
+    setFormLat('33.9550');
+    setFormLng('-118.3400');
+    setFormPropertyType('Commercial Property');
+    setFormConversion('Community Bath House');
+    setFormDrainage('High-Capacity Commercial Utility');
+    setFormStatus('Vacant');
+    setFormCapacity('80');
+    setFormProximity('LA County Service Corridor');
+    setFormJobs('10');
+    setFormNotes('');
+    setShowAddModal(true);
+  };
+
+  const openEditModal = (prop: GisPropertyItem, e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    setEditingProperty(prop);
+    setFormName(prop.propertyName);
+    setFormAddress(prop.address);
+    setFormCity(prop.city);
+    setFormZip(prop.zip || '90305');
+    setFormLat(String(prop.latitude || 33.9550));
+    setFormLng(String(prop.longitude || -118.3400));
+    setFormPropertyType(prop.propertyType);
+    setFormConversion(prop.proposedConversion);
+    setFormDrainage(prop.waterDrainageInfrastructure);
+    setFormStatus(normalizePropertyStatus(prop.status));
+    setFormCapacity(String(prop.estimatedCapacity || 80));
+    setFormProximity(prop.proximityToInglewoodVenue || '');
+    setFormJobs(String(prop.jobSlotsCreated || 10));
+    setFormNotes(prop.notes || '');
+    setShowAddModal(true);
+  };
+
   const handleAddProperty = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanName = formName.trim().slice(0, 160);
@@ -465,12 +572,20 @@ export default function GisPropertyConversionHub() {
       proximityToInglewoodVenue: formProximity.trim().slice(0, 160),
       jobSlotsCreated: Math.max(0, parseInt(formJobs, 10) || 6),
       notes: formNotes.trim().slice(0, 1500),
-      addedBy: (auth.currentUser?.email || "tamispencer@apwth.org").slice(0, 120),
-      dateAdded: new Date().toISOString().split('T')[0]
+      addedBy: (auth.currentUser?.email || SYSTEM_DIAGNOSTIC.primaryAdminEmail).slice(0, 120),
+      dateAdded: editingProperty?.dateAdded || new Date().toISOString().split('T')[0]
     };
 
     try {
-      if (isAdmin) {
+      if (isAdmin && editingProperty?.id) {
+        await updateDoc(doc(db, 'gis_properties', editingProperty.id), { ...newProp });
+        await logSystemAction(
+          `GIS property edited (${newProp.status}): ${cleanName}`,
+          'GIS Property',
+          `Address: ${cleanAddress} | Conversion: ${formConversion}`
+        );
+        setActionNotice(`Updated "${cleanName}" (${newProp.status}) in Firestore GIS database.`);
+      } else if (isAdmin) {
         await addDoc(collection(db, 'gis_properties'), newProp);
         await logSystemAction(
           `GIS candidate property logged (${newProp.status}): ${cleanName}`,
@@ -479,22 +594,31 @@ export default function GisPropertyConversionHub() {
         );
         setActionNotice(`Property "${cleanName}" (${newProp.status}) successfully cataloged in GIS database!`);
       } else {
-        setProperties(prev => [newProp, ...prev]);
-        setActionNotice(`Property "${cleanName}" (${newProp.status}) previewed locally. Sign in as administrator to persist.`);
+        setProperties(prev =>
+          editingProperty
+            ? prev.map(p => (p.address === editingProperty.address ? { ...newProp } : p))
+            : [newProp, ...prev]
+        );
+        setActionNotice(`Property "${cleanName}" (${newProp.status}) previewed locally. Sign in via private edit link to persist.`);
+      }
+      if (editingProperty) {
+        setSelectedProperty({ ...newProp, id: editingProperty.id });
       }
       setTimeout(() => setActionNotice(null), 5000);
       setShowAddModal(false);
-      setFormName('');
-      setFormAddress('');
-      setFormNotes('');
-      setFormStatus('Vacant');
+      setEditingProperty(null);
     } catch (err) {
       try {
-        handleFirestoreError(err, OperationType.CREATE, 'gis_properties');
+        handleFirestoreError(err, editingProperty?.id ? OperationType.UPDATE : OperationType.CREATE, 'gis_properties');
       } catch {
-        setProperties(prev => [newProp, ...prev]);
-        setErrorBanner("Could not save directly to Firestore (requires administrator credentials). Property added to local session view.");
+        setProperties(prev =>
+          editingProperty
+            ? prev.map(p => (p.address === editingProperty.address ? { ...newProp } : p))
+            : [newProp, ...prev]
+        );
+        setErrorBanner("Could not save directly to Firestore (requires administrator credentials). Changes applied to local preview.");
         setShowAddModal(false);
+        setEditingProperty(null);
       }
     } finally {
       setSubmitting(false);
@@ -521,12 +645,12 @@ export default function GisPropertyConversionHub() {
 
   const getPinColor = (conversion: GisPropertyItem['proposedConversion']) => {
     switch (conversion) {
-      case 'Shower & Bath House':
-        return '#0284c7'; // Sky Blue (Water)
-      case 'Therapeutic Recovery Center':
+      case 'Community Bath House':
+        return '#0284c7'; // Sky Blue
+      case 'Supportive Wellness Center':
         return '#059669'; // Emerald
-      case 'Sports & Athlete Wellness Pavilion':
-        return '#d97706'; // Amber / Sports Gold
+      case 'Community & Youth Pavilion':
+        return '#d97706'; // Amber
       case 'Transitional Living Units':
         return '#7c3aed'; // Purple
       default:
@@ -536,11 +660,11 @@ export default function GisPropertyConversionHub() {
 
   const getConversionIcon = (conversion: GisPropertyItem['proposedConversion']) => {
     switch (conversion) {
-      case 'Shower & Bath House':
+      case 'Community Bath House':
         return <Droplets className="h-4 w-4" />;
-      case 'Therapeutic Recovery Center':
+      case 'Supportive Wellness Center':
         return <Heart className="h-4 w-4" />;
-      case 'Sports & Athlete Wellness Pavilion':
+      case 'Community & Youth Pavilion':
         return <Dumbbell className="h-4 w-4" />;
       case 'Transitional Living Units':
         return <Home className="h-4 w-4" />;
@@ -573,34 +697,37 @@ export default function GisPropertyConversionHub() {
             <span>{BRAND.name} ({BRAND.acronym}) · GIS Construction &amp; Multi-City Network · NPI# {BRAND.identifiers.npi}</span>
           </div>
           <h1 className="text-2xl md:text-3xl font-extrabold font-sans tracking-tight text-white flex items-center gap-2">
-            Facility Construction, Conversion &amp; Bath House Registry
+            LA County Bath Houses &amp; Community Facility Registry
           </h1>
           <p className="text-xs md:text-sm text-slate-300 max-w-2xl leading-relaxed">
-            Directed by {BRAND.founder} (Est. {BRAND.foundedYear}). Tracking vacant buildings, apartments, and disused car washes/laundromats from <strong>Vacant</strong> through <strong>Under Conversion</strong> to <strong>Active Operational</strong> across Inglewood, Compton &amp; multi-city corridors.
+            Est. {BRAND.foundedYear} · {BRAND.name} ({BRAND.acronym}). Public GIS registry tracking LA County Bath Houses, transitional housing, and community resource hubs across <strong>{BRAND.serviceReach.laCountyCities.join(', ')}</strong> and representing online programs across <strong>{BRAND.serviceReach.multiStates.join(', ')}</strong>.
           </p>
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
-          <button
-            onClick={() => setShowAddModal(true)}
-            className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
-          >
-            <Plus className="h-4 w-4" />
-            <span>Catalog New Property</span>
-          </button>
+          {isAdmin ? (
+            <button
+              onClick={openAddModal}
+              className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Catalog New Property</span>
+            </button>
+          ) : (
+            <a
+              href="#admin-gis"
+              className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Lock className="h-4 w-4" />
+              <span>Private Edit Portal</span>
+            </a>
+          )}
           <a
             href="#workforce-vetting"
-            className="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs rounded-xl transition-all border border-slate-700 flex items-center justify-center gap-2 cursor-pointer"
+            className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs rounded-xl transition-all border border-slate-700 flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
           >
             <Briefcase className="h-4 w-4 text-emerald-400" />
             <span>Workforce Vetting</span>
-          </a>
-          <a
-            href="#prayer"
-            className="px-5 py-2.5 bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
-          >
-            <Heart className="h-4 w-4" />
-            <span>Prayer Network</span>
           </a>
         </div>
       </div>
@@ -712,30 +839,30 @@ export default function GisPropertyConversionHub() {
           </select>
 
           <select
-            aria-label="Filter by Proposed Conversion"
+            aria-label="Filter by Proposed Facility Use"
             value={filterConversion}
             onChange={(e) => setFilterConversion(e.target.value)}
             className="text-xs font-semibold border border-slate-200 rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
           >
-            <option value="all">All Proposed Conversions</option>
-            <option value="Shower & Bath House">Shower &amp; Bath Houses</option>
-            <option value="Therapeutic Recovery Center">Therapeutic Recovery Centers</option>
-            <option value="Sports & Athlete Wellness Pavilion">Sports &amp; Athlete Wellness</option>
+            <option value="all">All Facility Programs</option>
+            <option value="Community Bath House">Community Bath Houses</option>
+            <option value="Supportive Wellness Center">Supportive Wellness Centers</option>
+            <option value="Community & Youth Pavilion">Community &amp; Youth Pavilions</option>
             <option value="Transitional Living Units">Transitional Living Units</option>
           </select>
 
           <select
-            aria-label="Filter by Former Site Type"
+            aria-label="Filter by Property Classification"
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
             className="text-xs font-semibold border border-slate-200 rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
           >
-            <option value="all">All Former Site Types</option>
-            <option value="Old Car Wash">Old Car Washes</option>
-            <option value="Laundromat">Commercial Laundromats</option>
-            <option value="Commercial Warehouse">Commercial Warehouses</option>
-            <option value="Vacant Apartment Building">Vacant Apartments</option>
-            <option value="Vacant Building">Vacant Commercial Buildings</option>
+            <option value="all">All Property Types</option>
+            <option value="Commercial Property">Commercial Properties</option>
+            <option value="Community Facility">Community Facilities</option>
+            <option value="Warehouse Facility">Warehouse Facilities</option>
+            <option value="Multi-Unit Residence">Multi-Unit Residences</option>
+            <option value="Annex Site">Regional Annex Sites</option>
           </select>
         </div>
 
@@ -743,7 +870,7 @@ export default function GisPropertyConversionHub() {
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
           <input
             type="text"
-            placeholder="Search venue proximity, address, notes..."
+            placeholder="Search city, address, notes..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full pl-9 pr-4 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white"
@@ -758,7 +885,7 @@ export default function GisPropertyConversionHub() {
           <div className="p-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2 border-b border-slate-800">
             <div className="flex items-center gap-2">
               <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span className="text-xs font-bold tracking-tight">GIS Vector Map • Inglewood Sports &amp; Bath House Network</span>
+              <span className="text-xs font-bold tracking-tight">GIS Vector Map • LA County Bath House &amp; Community Network</span>
             </div>
             <div className="flex items-center gap-3 text-[10px] font-mono">
               <span className="inline-flex items-center gap-1 text-amber-300">
@@ -977,18 +1104,29 @@ export default function GisPropertyConversionHub() {
                     </div>
 
                     {isAdmin && (
-                      <select
-                        aria-label={`Change status for ${prop.propertyName}`}
-                        disabled={isUpdating}
-                        value={normalizePropertyStatus(prop.status)}
-                        onClick={(e) => e.stopPropagation()}
-                        onChange={(e) => handleStatusChange(prop, e.target.value as PropertyStatus, e)}
-                        className="text-[10px] font-bold border border-slate-200 rounded-lg px-2 py-1 bg-slate-50 hover:bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer"
-                      >
-                        <option value="Vacant">Vacant</option>
-                        <option value="Under Conversion">Under Conversion</option>
-                        <option value="Active Operational">Active Operational</option>
-                      </select>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={(e) => openEditModal(prop, e)}
+                          className="text-[10px] font-bold border border-slate-200 rounded-lg px-2 py-1 bg-white hover:bg-slate-100 text-slate-700 inline-flex items-center gap-1 cursor-pointer"
+                          title={`Edit ${prop.propertyName}`}
+                        >
+                          <Edit3 className="h-3 w-3 text-emerald-600" />
+                          <span>Edit</span>
+                        </button>
+                        <select
+                          aria-label={`Change status for ${prop.propertyName}`}
+                          disabled={isUpdating}
+                          value={normalizePropertyStatus(prop.status)}
+                          onClick={(e) => e.stopPropagation()}
+                          onChange={(e) => handleStatusChange(prop, e.target.value as PropertyStatus, e)}
+                          className="text-[10px] font-bold border border-slate-200 rounded-lg px-2 py-1 bg-slate-50 hover:bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer"
+                        >
+                          <option value="Vacant">Vacant</option>
+                          <option value="Under Conversion">Under Conversion</option>
+                          <option value="Active Operational">Active Operational</option>
+                        </select>
+                      </div>
                     )}
                   </div>
                 </div>
@@ -998,17 +1136,22 @@ export default function GisPropertyConversionHub() {
         </div>
       </div>
 
-      {/* Add Property Modal */}
+      {/* Add / Edit Property Modal */}
       {showAddModal && (
         <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fadeIn">
           <div className="bg-white border border-slate-200 rounded-3xl max-w-xl w-full p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
                 <Building2 className="h-5 w-5 text-emerald-600" />
-                <h3 className="font-bold text-slate-800 text-base">Catalog Candidate Conversion Site</h3>
+                <h3 className="font-bold text-slate-800 text-base">
+                  {editingProperty ? 'Edit Proposed Property Details' : 'Catalog Candidate Conversion Site'}
+                </h3>
               </div>
               <button
-                onClick={() => setShowAddModal(false)}
+                onClick={() => {
+                  setShowAddModal(false);
+                  setEditingProperty(null);
+                }}
                 className="text-slate-400 hover:text-slate-600 font-bold text-sm cursor-pointer"
               >
                 ✕
@@ -1018,11 +1161,11 @@ export default function GisPropertyConversionHub() {
             <form onSubmit={handleAddProperty} className="space-y-3.5 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2">
-                  <label className="block font-bold text-slate-700 mb-1">Property / Business Name *</label>
+                  <label className="block font-bold text-slate-700 mb-1">Property / Facility Name *</label>
                   <input
                     type="text"
                     maxLength={160}
-                    placeholder="e.g. Century Coin Laundry & Dry Cleaning"
+                    placeholder="e.g. Century Blvd Community Bath House"
                     value={formName}
                     onChange={(e) => setFormName(e.target.value)}
                     className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white"
@@ -1104,29 +1247,29 @@ export default function GisPropertyConversionHub() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Current / Former Site Type</label>
+                  <label className="block font-bold text-slate-700 mb-1">Property Classification</label>
                   <select
                     value={formPropertyType}
                     onChange={(e) => setFormPropertyType(e.target.value as any)}
                     className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white font-medium"
                   >
-                    <option value="Old Car Wash">Old Car Wash (Deep Drain Ready)</option>
-                    <option value="Laundromat">Laundromat (Heavy Commercial Plumbing)</option>
-                    <option value="Commercial Warehouse">Commercial Warehouse</option>
-                    <option value="Vacant Apartment Building">Vacant Apartment Building</option>
-                    <option value="Vacant Building">Vacant Commercial Building</option>
+                    <option value="Commercial Property">Commercial Property</option>
+                    <option value="Community Facility">Community Facility</option>
+                    <option value="Warehouse Facility">Warehouse Facility</option>
+                    <option value="Multi-Unit Residence">Multi-Unit Residence</option>
+                    <option value="Annex Site">Regional Annex Site</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Target Conversion Use</label>
+                  <label className="block font-bold text-slate-700 mb-1">Proposed Community Use</label>
                   <select
                     value={formConversion}
                     onChange={(e) => setFormConversion(e.target.value as any)}
                     className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white font-medium"
                   >
-                    <option value="Shower & Bath House">Shower &amp; Bath House (Hygiene Dignity)</option>
-                    <option value="Therapeutic Recovery Center">Therapeutic Recovery Center</option>
-                    <option value="Sports & Athlete Wellness Pavilion">Sports &amp; Athlete Wellness Pavilion</option>
+                    <option value="Community Bath House">Community Bath House</option>
+                    <option value="Supportive Wellness Center">Supportive Wellness Center</option>
+                    <option value="Community & Youth Pavilion">Community &amp; Youth Pavilion</option>
                     <option value="Transitional Living Units">Transitional Living Units</option>
                   </select>
                 </div>
@@ -1134,24 +1277,24 @@ export default function GisPropertyConversionHub() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Water &amp; Drainage Infrastructure</label>
+                  <label className="block font-bold text-slate-700 mb-1">Utility &amp; Plumbing Capacity</label>
                   <select
                     value={formDrainage}
                     onChange={(e) => setFormDrainage(e.target.value as any)}
                     className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white font-medium"
                   >
-                    <option value="High-Capacity Car Wash Drainage">High-Capacity Car Wash Drainage</option>
-                    <option value="Commercial Laundromat Multi-Line">Commercial Laundromat Multi-Line</option>
+                    <option value="High-Capacity Commercial Utility">High-Capacity Commercial Utility</option>
+                    <option value="Multi-Line Commercial Plumbing">Multi-Line Commercial Plumbing</option>
                     <option value="Standard Commercial">Standard Commercial</option>
                     <option value="Municipal Assessment Needed">Municipal Assessment Needed</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Proximity to Inglewood Venue</label>
+                  <label className="block font-bold text-slate-700 mb-1">Service Corridor</label>
                   <input
                     type="text"
                     maxLength={160}
-                    placeholder="e.g. 0.8 mi from SoFi Stadium / Intuit Dome"
+                    placeholder="e.g. Inglewood / Compton Transit Corridor"
                     value={formProximity}
                     onChange={(e) => setFormProximity(e.target.value)}
                     className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white"
@@ -1197,7 +1340,10 @@ export default function GisPropertyConversionHub() {
               <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
                 <button
                   type="button"
-                  onClick={() => setShowAddModal(false)}
+                  onClick={() => {
+                    setShowAddModal(false);
+                    setEditingProperty(null);
+                  }}
                   className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl hover:bg-slate-50 font-semibold cursor-pointer"
                 >
                   Cancel
@@ -1207,7 +1353,7 @@ export default function GisPropertyConversionHub() {
                   disabled={submitting}
                   className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold cursor-pointer transition-colors shadow-xs"
                 >
-                  {submitting ? 'Cataloging...' : 'Save to GIS Database'}
+                  {submitting ? 'Saving...' : editingProperty ? 'Save Property Changes' : 'Save to GIS Database'}
                 </button>
               </div>
             </form>

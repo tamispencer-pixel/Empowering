@@ -25,10 +25,12 @@ import ActivityLog from './ActivityLog';
 import GisPropertyConversionHub from './GisPropertyConversionHub';
 import WorkforceVettingPortal from './WorkforceVettingPortal';
 import PrayerWarriorNetwork from './PrayerWarriorNetwork';
-import { History, MapPin, UserCheck, Droplets, Heart } from 'lucide-react';
+import { History, MapPin, UserCheck, Droplets, Heart, Globe } from 'lucide-react';
 import { logSystemAction } from '../utils/logger';
-import { BRAND } from '../constants/branding';
+import { BRAND, SYSTEM_DIAGNOSTIC } from '../constants/branding';
 import AdminOperationsCard from './AdminOperationsCard';
+import SystemsDiagnosticPanel from './SystemsDiagnosticPanel';
+import CredentialTrustBar from './CredentialTrustBar';
 
 interface AuditLog {
   timestamp: string;
@@ -37,8 +39,14 @@ interface AuditLog {
   admin: string;
 }
 
-export default function AdminDashboard() {
-  const [activeTab, setActiveTab] = useState<'intake' | 'files' | 'workspace' | 'analytics' | 'security' | 'counselor' | 'workforce' | 'calendar' | 'checkin' | 'activity' | 'gis' | 'vetting' | 'prayer'>('calendar');
+type AdminTab = 'intake' | 'files' | 'workspace' | 'analytics' | 'security' | 'diagnostics' | 'counselor' | 'workforce' | 'calendar' | 'checkin' | 'activity' | 'gis' | 'vetting' | 'prayer';
+
+export default function AdminDashboard({ initialTab = 'calendar' }: { initialTab?: AdminTab }) {
+  const [activeTab, setActiveTab] = useState<AdminTab>(initialTab);
+
+  useEffect(() => {
+    setActiveTab(initialTab);
+  }, [initialTab]);
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -139,8 +147,8 @@ export default function AdminDashboard() {
 
   // Audit Logs
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([
-    { timestamp: new Date().toLocaleTimeString(), action: "Administrative session established", category: "Session", admin: "tamispencer@apwth.org" },
-    { timestamp: new Date().toLocaleTimeString(), action: "Watermark and CSS media print-prevention armed", category: "Security", admin: "tamispencer@apwth.org" }
+    { timestamp: new Date().toLocaleTimeString(), action: "Administrative session established", category: "Session", admin: SYSTEM_DIAGNOSTIC.primaryAdminEmail },
+    { timestamp: new Date().toLocaleTimeString(), action: "Watermark and CSS media print-prevention armed", category: "Security", admin: SYSTEM_DIAGNOSTIC.primaryAdminEmail }
   ]);
 
   // Handshake & session modals
@@ -170,7 +178,7 @@ export default function AdminDashboard() {
         timestamp: new Date().toLocaleTimeString(),
         action,
         category,
-        admin: "tamispencer@apwth.org"
+        admin: SYSTEM_DIAGNOSTIC.primaryAdminEmail
       },
       ...prev
     ]);
@@ -400,8 +408,9 @@ export default function AdminDashboard() {
               </span>
             </h1>
             <p className="text-xs md:text-sm text-slate-500 mt-0.5">
-              Executive Director: <strong>{BRAND.founder}</strong> · Est. {BRAND.foundedYear} · NPI# {BRAND.identifiers.npi} · {BRAND.identifiers.dnb} · {BRAND.identifiers.developerStatus}
+              {BRAND.name} ({BRAND.acronym}) · Est. {BRAND.foundedYear} · {BRAND.serviceReach.laCountyCities.join(', ')} · {BRAND.serviceReach.multiStates.join(', ')}
             </p>
+            <CredentialTrustBar tone="light" compact className="mt-1.5" />
           </div>
         </div>
         <div className="flex flex-wrap gap-2 shrink-0">
@@ -432,7 +441,7 @@ export default function AdminDashboard() {
       <SecurityStatusIndicator onAuditLogged={addAuditLog} />
 
       {/* Tab Navigation */}
-      <div className="flex border-b border-slate-200">
+      <div className="flex border-b border-slate-200 overflow-x-auto no-scrollbar">
         <button
           onClick={() => setActiveTab('intake')}
           className={`px-4 py-2.5 text-xs font-semibold border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer ${
@@ -479,7 +488,7 @@ export default function AdminDashboard() {
         </button>
         <button
           onClick={() => setActiveTab('security')}
-          className={`px-4 py-2.5 text-xs font-semibold border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer ${
+          className={`px-4 py-2.5 text-xs font-semibold border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
             activeTab === 'security'
               ? 'border-emerald-600 text-emerald-600'
               : 'border-transparent text-slate-500 hover:text-slate-700'
@@ -487,6 +496,18 @@ export default function AdminDashboard() {
         >
           <Lock className="h-4 w-4" />
           <span>Security Guard</span>
+        </button>
+        <button
+          id="tab-systems-diagnostic"
+          onClick={() => setActiveTab('diagnostics')}
+          className={`px-4 py-2.5 text-xs font-semibold border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+            activeTab === 'diagnostics'
+              ? 'border-emerald-600 text-emerald-600'
+              : 'border-transparent text-slate-500 hover:text-slate-700'
+          }`}
+        >
+          <Globe className="h-4 w-4 text-emerald-600" />
+          <span>Systems &amp; DNS Diagnostic</span>
         </button>
         <button
           onClick={() => setActiveTab('counselor')}
@@ -601,7 +622,8 @@ export default function AdminDashboard() {
             { label: 'Counselor Roster', hash: '#roster' },
             { label: 'Unified Intake', hash: '#services' },
             { label: 'Volunteer Console', hash: '#volunteer-signup' },
-            { label: 'GIS Bath Houses', hash: '#gis-properties' },
+            { label: 'GIS Bath Houses (Public)', hash: '#gis-properties' },
+            { label: 'Edit GIS Properties (Private)', hash: '#admin-gis' },
             { label: 'Workforce Vetting', hash: '#workforce-vetting' },
             { label: 'Prayer Warriors', hash: '#prayer' }
           ].map((item) => (
@@ -662,8 +684,8 @@ export default function AdminDashboard() {
 
       {activeTab === 'security' && (
         <AdminSecurityConsole
-          adminEmail="tamispencer@apwth.org"
-          adminName="Executive Director"
+          adminEmail={SYSTEM_DIAGNOSTIC.primaryAdminEmail}
+          adminName={BRAND.acronym}
           copyRestricted={copyRestricted}
           setCopyRestricted={setCopyRestricted}
           downloadProtect={downloadProtect}
@@ -679,7 +701,12 @@ export default function AdminDashboard() {
           }}
           auditLogs={auditLogs}
           addAuditLog={addAuditLog}
+          onOpenDiagnostics={() => setActiveTab('diagnostics')}
         />
+      )}
+
+      {activeTab === 'diagnostics' && (
+        <SystemsDiagnosticPanel />
       )}
 
       {activeTab === 'activity' && (
@@ -981,7 +1008,7 @@ export default function AdminDashboard() {
 
             <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200/60 text-xs text-slate-700 space-y-1">
               <div><span className="text-slate-400 font-semibold uppercase tracking-wider text-[9px] block">File Sync Profile</span> <strong className="text-slate-800 leading-relaxed">{handshakeFile.name}</strong></div>
-              <div className="pt-2"><span className="text-slate-400 font-semibold uppercase tracking-wider text-[9px] block">Audit Operator Signature</span> <strong className="text-slate-800 font-mono text-[11px]">{maskName ? "EXEC_DIR [ADMIN_04]" : `${BRAND.founder} (${BRAND.founderEmail})`}</strong></div>
+              <div className="pt-2"><span className="text-slate-400 font-semibold uppercase tracking-wider text-[9px] block">Audit Operator Signature</span> <strong className="text-slate-800 font-mono text-[11px]">{maskName ? "ADMIN_OPERATOR [ADMIN_04]" : `${BRAND.acronym} Admin (${SYSTEM_DIAGNOSTIC.primaryAdminEmail})`}</strong></div>
             </div>
 
             <div className="text-[10px] text-slate-400 leading-relaxed">

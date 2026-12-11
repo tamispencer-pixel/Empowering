@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { auth, db } from './firebase';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { collection, onSnapshot } from 'firebase/firestore';
+import { collection, onSnapshot, addDoc } from 'firebase/firestore';
 import { 
   Heart, ShieldCheck, Home, FileSpreadsheet, Lock, LogOut, 
   Menu, X, Sparkles, Phone, HelpCircle, ArrowUpRight, Check, LogIn, Calendar as CalendarIcon,
@@ -25,7 +25,15 @@ import PrayerWarriorNetwork from './components/PrayerWarriorNetwork';
 import LegalPages from './components/LegalPages';
 import AdminOperationsCard from './components/AdminOperationsCard';
 import { SocialBrandIcon } from './components/SocialBrandIcon';
-import { BRAND } from './constants/branding';
+import CredentialTrustBar, {
+  AppleDeveloperIcon,
+  GoogleDeveloperIcon,
+  NpiIcon,
+  DunsIcon,
+  SamGovIcon,
+  CandidSealIcon,
+} from './components/CredentialTrustBar';
+import { BRAND, SYSTEM_DIAGNOSTIC } from './constants/branding';
 import { History, Flame, Building2, Droplets, UserCheck, Bath, AlertTriangle, Globe } from 'lucide-react';
 
 export default function App() {
@@ -171,7 +179,7 @@ export default function App() {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (firebaseUser) {
-        const approvedEmail = 'tamispencer@apwth.org';
+        const approvedEmail = SYSTEM_DIAGNOSTIC.primaryAdminEmail;
         if (firebaseUser.email?.toLowerCase() !== approvedEmail) {
           console.warn(`Unauthorized login attempt by ${firebaseUser.email}. Automatically terminating session.`);
           await signOut(auth);
@@ -204,7 +212,7 @@ export default function App() {
       );
     }
     
-    const approvedEmail = 'tamispencer@apwth.org';
+    const approvedEmail = SYSTEM_DIAGNOSTIC.primaryAdminEmail;
     const isAuthorized = user && user.email?.toLowerCase() === approvedEmail;
 
     if (!user || !isAuthorized) {
@@ -219,8 +227,8 @@ export default function App() {
             </h2>
             <p className="text-xs text-slate-500 leading-relaxed">
               {user 
-                ? "This signed-in account is not authorized for APWTH administrator access. Access to confidential client records, court diversion rosters, and compliance dashboards is restricted to Executive Director."
-                : "You are attempting to access a secured private administrative route. Please sign in with an approved administrator account to verify your credentials."}
+                ? `This signed-in account is not authorized for ${BRAND.acronym} administrator access. Keep personal Gmail, legacy employer, and third-party vendor accounts separate — sign in with ${approvedEmail}.`
+                : `You are attempting to access a secured private administrative route. Please sign in with ${approvedEmail} to verify your credentials.`}
             </p>
           </div>
           <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-100 text-left space-y-1.5 text-[11px] text-slate-500 font-sans">
@@ -267,6 +275,10 @@ export default function App() {
       return renderPrivateRoute(<AdminDashboard />);
     }
 
+    if (currentHash === '#admin-gis' || currentHash === '#edit-gis' || currentHash === '#gis-edit') {
+      return renderPrivateRoute(<AdminDashboard initialTab="gis" />);
+    }
+
     if (currentHash === '#roster') {
       return renderPrivateRoute(<RosterDashboard />);
     }
@@ -289,7 +301,7 @@ export default function App() {
             <APWTHLogo className="h-16 w-16 mx-auto" showText={false} />
             <div className="space-y-2">
               <h2 className="text-xl font-bold text-slate-800">{BRAND.acronym} Portal Center</h2>
-              <p className="text-xs text-slate-500">You are securely signed in as <span className="font-semibold text-emerald-600">{user.email}</span> ({BRAND.founder})</p>
+              <p className="text-xs text-slate-500">You are securely signed in as <span className="font-semibold text-emerald-600">{user.email}</span> ({BRAND.acronym} Admin)</p>
             </div>
             <div className="grid grid-cols-1 gap-2.5 pt-2">
               <a href="#participant-portal" className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-sm transition-colors flex items-center justify-center gap-1.5">
@@ -398,11 +410,9 @@ export default function App() {
               Welcome to {BRAND.name} ({BRAND.acronym})
             </h3>
             <p className="text-xs text-slate-300 leading-relaxed max-w-xl">
-              Founded by Executive Director <strong>{BRAND.founder}</strong>. Providing verified educational programs, court diversion, sober housing &amp; multi-city services across LA County &amp; {BRAND.serviceReach.multiStates.join(', ')}.
+              Established {BRAND.foundedYear} ({BRAND.acronym}). Providing verified educational programs, court diversion, sober housing, LA County Bath Houses &amp; multi-city services across {BRAND.serviceReach.laCountyCities.join(', ')} &amp; {BRAND.serviceReach.multiStates.join(', ')}.
             </p>
-            <div className="text-[10px] font-mono text-slate-400 pt-0.5">
-              NPI# {BRAND.identifiers.npi} · EIN {BRAND.identifiers.ein} · {BRAND.identifiers.dnb} · {BRAND.identifiers.developerStatus}
-            </div>
+            <CredentialTrustBar tone="dark" compact className="pt-1 justify-center md:justify-start" />
           </div>
           <a
             href="https://apwth.org"
@@ -425,8 +435,9 @@ export default function App() {
             {BRAND.name}
           </h1>
           <p className="text-xs font-mono text-slate-500">
-            {BRAND.acronym} · Founder &amp; Executive Director: <strong className="text-slate-700">{BRAND.founder}</strong> · Multi-City LA County &amp; CA, OH, FL, AZ, MS
+            {BRAND.acronym} · Est. {BRAND.foundedYear} · {BRAND.serviceReach.laCountyCities.join(', ')} &amp; {BRAND.serviceReach.multiStates.join(', ')}
           </p>
+          <CredentialTrustBar tone="light" compact className="justify-center" />
           <p className="text-base md:text-lg text-slate-600 font-sans max-w-2xl mx-auto leading-relaxed">
             Empowering individuals and families with Prop 36, Anger Management, Domestic Violence, Parenting, sober transitional housing, Youth Programs, Construction Trades, and supportive peer services.
           </p>
@@ -464,7 +475,7 @@ export default function App() {
               className="px-5 py-3 bg-gradient-to-r from-blue-700 to-indigo-800 hover:from-blue-800 hover:to-indigo-900 text-white font-semibold text-sm rounded-xl transition-all cursor-pointer shadow-md hover:scale-[1.02] flex items-center gap-2"
             >
               <Building2 className="h-4 w-4 text-blue-200" />
-              <span>GIS Bath Houses (Inglewood)</span>
+              <span>LA County Bath Houses (GIS)</span>
             </a>
 
             <a
@@ -601,7 +612,7 @@ export default function App() {
               Guiding Families Toward Sustainable Self-Sufficiency &amp; Lifetime Achievements
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed">
-              At {BRAND.name} ({BRAND.acronym}), led by Founder &amp; Executive Director <strong>{BRAND.founder}</strong>, our mission goes beyond emergency aid. Through co-parenting courses, cognitive behavioral workshops, youth programs, construction trades, and sober housing guidance, we foster durable multi-city and multi-state community progression.
+              At {BRAND.name} ({BRAND.acronym}), established in {BRAND.foundedYear}, our mission goes beyond emergency aid. Through co-parenting courses, cognitive behavioral workshops, youth programs, construction trades, and sober housing guidance, we foster durable multi-city and multi-state community progression.
             </p>
             <p className="text-sm text-slate-600 leading-relaxed">
               By replacing transient dependencies with career readiness, life-skills advancement, and educational completions, we help build self-sufficient household legacies that thrive for generations.
@@ -773,7 +784,7 @@ export default function App() {
               </span>
             </a>
 
-            {/* GIS Bath Houses & Conversions */}
+            {/* GIS Bath Houses & Community Facilities */}
             <a 
               href="#gis-properties"
               className="group bg-gradient-to-br from-slate-900 to-blue-950 border border-blue-800/70 rounded-2xl p-6 shadow-sm hover:border-blue-500 hover:shadow-md transition-all flex flex-col justify-between"
@@ -783,10 +794,10 @@ export default function App() {
                   <Building2 className="h-5 w-5" />
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <h3 className="text-base font-bold tracking-tight text-blue-200">GIS Bath House &amp; Facility Conversions</h3>
+                  <h3 className="text-base font-bold tracking-tight text-blue-200">LA County Bath Houses &amp; GIS Registry</h3>
                 </div>
                 <p className="text-xs text-blue-100/80 leading-relaxed">
-                  Repurposing vacant car washes, laundromats &amp; empty buildings near Inglewood's SoFi Stadium corridor into therapeutic shower houses and sports wellness centers with deep drainage infrastructure.
+                  Explore proposed &amp; active LA County bath houses, hygiene centers, transitional housing, and community resource hubs across Compton, Watts, Pomona, Paramount, and Inglewood.
                 </p>
               </div>
               <span className="text-blue-400 text-xs font-semibold mt-4 flex items-center gap-1 group-hover:translate-x-1 transition-transform">
@@ -864,7 +875,7 @@ export default function App() {
             This administrative screen contains sensitive personal records under authorized security protection. Directly printing or copying this data has been programmatically blocked.
           </p>
           <p className="text-xs font-mono text-slate-400 mt-6">
-            {BRAND.name} ({BRAND.acronym}) · {BRAND.founder} · NPI# {BRAND.identifiers.npi} · Security Control
+            {BRAND.name} ({BRAND.acronym}) · NPI# {BRAND.identifiers.npi} · Security Control
           </p>
         </div>
       </div>
@@ -891,19 +902,41 @@ export default function App() {
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] font-mono text-slate-400">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] font-mono text-slate-300">
             <span>Est. {BRAND.foundedYear}</span>
-            <span aria-hidden="true">·</span>
-            <span>NPI# {BRAND.identifiers.npi}</span>
-            <span aria-hidden="true">·</span>
-            <span>{BRAND.identifiers.dnb}</span>
-            <span aria-hidden="true">·</span>
-            <span className="text-emerald-400">{BRAND.identifiers.developerStatus}</span>
-            <span aria-hidden="true">·</span>
-            <span>Multi-City</span>
-            <span aria-hidden="true">·</span>
+            <span aria-hidden="true" className="text-slate-600">·</span>
+            <span className="inline-flex items-center gap-1" title={`NPI# ${BRAND.identifiers.npi}`}>
+              <NpiIcon className="h-3.5 w-3.5 shrink-0" />
+              <span>NPI# {BRAND.identifiers.npi}</span>
+            </span>
+            <span aria-hidden="true" className="text-slate-600">·</span>
+            <span className="inline-flex items-center gap-1" title={BRAND.identifiers.dnb}>
+              <DunsIcon className="h-3.5 w-3.5 shrink-0" />
+              <span>D&amp;B</span>
+            </span>
+            <span aria-hidden="true" className="text-slate-600">·</span>
+            <span className="inline-flex items-center gap-1" title={BRAND.identifiers.samGov}>
+              <SamGovIcon className="h-3.5 w-3.5 shrink-0" />
+              <span>SAM.gov</span>
+            </span>
+            <span aria-hidden="true" className="text-slate-600">·</span>
+            <span className="inline-flex items-center gap-1 text-sky-300 font-sans" title={BRAND.identifiers.candidSeal}>
+              <CandidSealIcon className="h-3.5 w-3.5 shrink-0" />
+              <span>Candid Seal</span>
+            </span>
+            <span aria-hidden="true" className="text-slate-600">·</span>
+            <span className="inline-flex items-center gap-1 text-slate-200 font-sans" title="Apple Developer Approved">
+              <AppleDeveloperIcon className="h-3.5 w-3.5 shrink-0" />
+              <span>Apple</span>
+            </span>
+            <span aria-hidden="true" className="text-slate-600">·</span>
+            <span className="inline-flex items-center gap-1 text-slate-200 font-sans" title="Google Developer Approved">
+              <GoogleDeveloperIcon className="h-3.5 w-3.5 shrink-0" />
+              <span>Google</span>
+            </span>
+            <span aria-hidden="true" className="text-slate-600">·</span>
             <a href="#privacy" className="text-slate-200 hover:text-white hover:underline font-sans">Privacy</a>
-            <span aria-hidden="true">·</span>
+            <span aria-hidden="true" className="text-slate-600">·</span>
             <a href="#terms" className="text-slate-200 hover:text-white hover:underline font-sans">Terms</a>
           </div>
         </div>
@@ -1140,16 +1173,14 @@ export default function App() {
               <div onClick={handleLogoClick} className="cursor-pointer select-none inline-flex flex-wrap items-center justify-center lg:justify-start gap-2">
                 <span className="font-bold text-slate-800">{BRAND.name} ({BRAND.acronym})</span>
                 <span aria-hidden="true" className="text-slate-300">·</span>
-                <span className="text-[11px] text-slate-600">Founder &amp; Executive Director: <strong>{BRAND.founder}</strong></span>
+                <span className="text-[11px] text-slate-600">Est. {BRAND.foundedYear} · 501(c)(3) Nonprofit Organization</span>
               </div>
-              <p className="text-[11px] text-slate-500">
-                &copy; {BRAND.foundedYear}–{new Date().getFullYear()} {BRAND.name}. All rights reserved. Registered 501(c)(3) Nonprofit · {BRAND.taglines.oneMission}
+              <p className="text-[11px] text-slate-500 max-w-2xl leading-relaxed">
+                {BRAND.copyrightNotice} {BRAND.taglines.secondChance}
               </p>
+              <CredentialTrustBar tone="light" compact className="justify-center lg:justify-start pt-0.5" />
               <p className="text-[10px] font-mono text-slate-400">
-                EIN {BRAND.identifiers.ein} · NPI# {BRAND.identifiers.npi} · {BRAND.identifiers.dnb} · UEI {BRAND.identifiers.uei} · CAGE {BRAND.identifiers.cage} · CA {BRAND.identifiers.caEntity} · {BRAND.identifiers.caTrust} · {BRAND.identifiers.developerStatus}
-              </p>
-              <p className="text-[10px] text-slate-400">
-                Multi-City Service: {BRAND.serviceReach.laCountyCities.join(', ')} · Multi-State Online: {BRAND.serviceReach.multiStates.join(', ')}
+                CA {BRAND.identifiers.caEntity} · {BRAND.identifiers.caTrust} · Multi-City Service: {BRAND.serviceReach.laCountyCities.join(', ')} · Multi-State Online: {BRAND.serviceReach.multiStates.join(', ')}
               </p>
             </div>
 
@@ -1240,11 +1271,9 @@ export default function App() {
                   A Legacy of Progress ({BRAND.anniversaryRange})
                 </h4>
                 <p className="text-slate-600">
-                  Your contributions to <strong>{BRAND.name}</strong> ({BRAND.acronym}, Founder {BRAND.founder}) fuel structured family progression, court-mandated counseling assistance, sober housing placement, youth programs, and multi-city support.
+                  Your contributions to <strong>{BRAND.name}</strong> ({BRAND.acronym}) fuel structured family progression, court-mandated counseling assistance, sober housing placement, youth programs, and multi-city support.
                 </p>
-                <p className="text-[10px] font-mono text-slate-500">
-                  EIN {BRAND.identifiers.ein} · NPI# {BRAND.identifiers.npi} · {BRAND.identifiers.dnb} · {BRAND.identifiers.developerStatus}
-                </p>
+                <CredentialTrustBar tone="light" compact className="pt-1" />
               </div>
 
               {/* Verified Candid Transparency Status & Apple Pay / Outreach Toolkit */}
@@ -1290,7 +1319,7 @@ export default function App() {
                 <CalendarIcon className="h-5 w-5" />
                 <div>
                   <h3 className="font-bold text-base text-slate-800">Professional Calendar Booking Service</h3>
-                  <span className="text-[10px] text-slate-400 font-mono block">Direct Routing to Executive Director</span>
+                  <span className="text-[10px] text-slate-400 font-mono block">Direct Routing to {BRAND.acronym} Administration</span>
                 </div>
               </div>
               <button
@@ -1321,8 +1350,23 @@ export default function App() {
               </div>
             ) : (
               <form 
-                onSubmit={(e) => {
+                onSubmit={async (e) => {
                   e.preventDefault();
+                  try {
+                    await addDoc(collection(db, 'submissions'), {
+                      name: bookingName.trim(),
+                      email: (bookingEmail.trim() || 'appointment-request@apwth.org').toLowerCase(),
+                      phone: bookingPhone.trim(),
+                      program: bookingProgram,
+                      dateSubmitted: new Date().toISOString().split('T')[0],
+                      preferredDate: bookingDate,
+                      preferredTime: bookingTime,
+                      status: 'Pending',
+                      source: 'Calendar Booking Modal'
+                    });
+                  } catch (err) {
+                    console.warn('Booking submission fallback:', err);
+                  }
                   setBookingSubmitted(true);
                 }} 
                 className="space-y-4"
@@ -1429,7 +1473,7 @@ export default function App() {
 
                 <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-[11px] text-emerald-900 flex items-center gap-2">
                   <ShieldCheck className="h-4 w-4 text-emerald-700 shrink-0" />
-                  <span>Calendar confirmations are routed directly to Executive Director {BRAND.founder} ({BRAND.name}).</span>
+                  <span>Calendar confirmations are routed directly to {BRAND.adminLabel} ({BRAND.acronym}).</span>
                 </div>
 
                 <div className="flex items-center justify-end gap-2 pt-2">

@@ -50,7 +50,7 @@ export default function APWTHLogo({
           </span>
           {showSubline && (
             <span className="text-[9px] font-mono text-slate-500 leading-tight mt-0.5 whitespace-nowrap">
-              {BRAND.acronym} · Est. {BRAND.foundedYear} · {BRAND.founder}
+              {BRAND.acronym} · Est. {BRAND.foundedYear}
             </span>
           )}
         </div>

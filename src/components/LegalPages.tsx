@@ -2,6 +2,7 @@ import React from 'react';
 import { ShieldCheck, Lock, FileText, Scale, AlertTriangle, ArrowLeft, Globe, Building2 } from 'lucide-react';
 import { BRAND } from '../constants/branding';
 import APWTHLogo from './APWTHLogo';
+import CredentialTrustBar from './CredentialTrustBar';
 
 interface LegalPagesProps {
   mode: 'privacy' | 'terms';
@@ -53,21 +54,10 @@ export default function LegalPages({ mode }: LegalPagesProps) {
 
         {/* Compact Institutional Credentials & Anti-Fraud Notice */}
         <div className="space-y-3 text-xs text-slate-600">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] text-slate-700">
-            <span className="font-bold text-slate-900">Founder &amp; Executive Director: {BRAND.founder}</span>
-            <span aria-hidden="true">·</span>
-            <span>NPI# {BRAND.identifiers.npi}</span>
-            <span aria-hidden="true">·</span>
-            <span>EIN {BRAND.identifiers.ein}</span>
-            <span aria-hidden="true">·</span>
-            <span>{BRAND.identifiers.dnb}</span>
-            <span aria-hidden="true">·</span>
-            <span>UEI {BRAND.identifiers.uei}</span>
-            <span aria-hidden="true">·</span>
-            <span>CAGE {BRAND.identifiers.cage}</span>
-            <span aria-hidden="true">·</span>
-            <span>{BRAND.identifiers.developerStatus}</span>
+          <div className="text-xs font-bold text-slate-900">
+            {BRAND.name} ({BRAND.acronym}) · Est. {BRAND.foundedYear} · 501(c)(3) Nonprofit
           </div>
+          <CredentialTrustBar tone="light" compact />
 
           <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 flex items-start gap-2.5 text-amber-950">
             <AlertTriangle className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
@@ -96,7 +86,7 @@ export default function LegalPages({ mode }: LegalPagesProps) {
               <span>1. Our Commitment to Confidentiality &amp; Resident Safety</span>
             </h2>
             <p className="max-w-prose">
-              {BRAND.name} ({BRAND.acronym}), founded in {BRAND.foundedYear} by Executive Director {BRAND.founder}, respects the dignity, safety, and legal privacy of every participant, tenant, family, volunteer, and donor. Confidential residential locations are strictly withheld from public directories to protect resident privacy and safety.
+              {BRAND.name} ({BRAND.acronym}), established in {BRAND.foundedYear}, respects the dignity, safety, and legal privacy of every participant, tenant, family, volunteer, and donor. Confidential residential locations are strictly withheld from public directories to protect resident privacy and safety.
             </p>
           </section>
 
@@ -125,7 +115,7 @@ export default function LegalPages({ mode }: LegalPagesProps) {
               <span>3. Google Workspace, Apple &amp; Google Developer Standards</span>
             </h2>
             <p className="max-w-prose">
-              Our platform adheres to {BRAND.identifiers.developerStatus} security standards. Authorized Google Workspace connections (Drive, Calendar, Gmail, Contacts, Sheets, Docs, Forms, Slides, Tasks, Meet, Classroom, and Chat) operate strictly via encrypted client-side OAuth tokens authorized by the Executive Director and are never shared publicly.
+              Our platform adheres to {BRAND.identifiers.developerStatus} security standards. Authorized Google Workspace connections (Drive, Calendar, Gmail, Contacts, Sheets, Docs, Forms, Slides, Tasks, Meet, Classroom, and Chat) operate strictly via encrypted client-side OAuth tokens authorized by {BRAND.acronym} Administration and are never shared publicly.
             </p>
           </section>
 
@@ -137,7 +127,7 @@ export default function LegalPages({ mode }: LegalPagesProps) {
               <span>4. Multi-City &amp; Multi-State Privacy Contact</span>
             </h2>
             <p className="max-w-prose">
-              Questions or privacy requests across Los Angeles County ({BRAND.serviceReach.laCountyCities.slice(0, 6).join(', ')}, and partner cities) or our multi-state online regions ({BRAND.serviceReach.multiStates.join(', ')}) may be directed to {BRAND.founder} at {BRAND.headquarters.address}, or {BRAND.headquarters.phoneBusiness}.
+              Questions or privacy requests across Los Angeles County ({BRAND.serviceReach.laCountyCities.join(', ')}) or our multi-state online regions ({BRAND.serviceReach.multiStates.join(', ')}) may be directed to {BRAND.adminLabel} at {BRAND.headquarters.address}, or {BRAND.headquarters.phoneBusiness}.
             </p>
           </section>
         </article>
@@ -154,10 +144,13 @@ export default function LegalPages({ mode }: LegalPagesProps) {
               <span>1. Intellectual Property, Trademarks &amp; Service Marks</span>
             </h2>
             <p className="max-w-prose">
-              All brand names, wordmarks, designs, slogans, curriculum materials, and service marks associated with {BRAND.name}, {BRAND.acronym}, and Founder/Executive Director {BRAND.founder} have been in continuous commercial and charitable use since {BRAND.foundedYear} and are protected intellectual property:
+              {BRAND.copyrightNotice}
+            </p>
+            <p className="max-w-prose">
+              All brand names, wordmarks, designs, slogans, curriculum materials, and service marks associated with {BRAND.name} and {BRAND.acronym} have been in continuous commercial and charitable use since {BRAND.foundedYear} and are protected intellectual property:
             </p>
             <ul className="list-disc pl-5 space-y-1 text-slate-600 max-w-prose">
-              <li><strong>Wordmarks:</strong> {BRAND.name} · {BRAND.acronym} · {BRAND.founder}</li>
+              <li><strong>Wordmarks:</strong> {BRAND.name} · {BRAND.acronym} · {BRAND.taglines.secondChance}</li>
               <li><strong>Protected Logos &amp; Emblems:</strong> Hands-and-Heart Logo™ · Telescope Emblem℠</li>
               <li><strong>Protected Taglines:</strong> {BRAND.taglines.secondChance} · {BRAND.taglines.oneMission} · {BRAND.taglines.buildingStability}</li>
               <li>Unauthorized reproduction, imitation, misrepresentation, or unauthorized use of these marks is strictly prohibited.</li>
@@ -172,7 +165,7 @@ export default function LegalPages({ mode }: LegalPagesProps) {
               <span>2. Non-Affiliation &amp; Anti-Imposter Notice</span>
             </h2>
             <p className="max-w-prose">
-              {BRAND.antiFraudNotice} Official programs, contracts, and solicitations are conducted solely under Federal EIN {BRAND.identifiers.ein}, NPI# {BRAND.identifiers.npi}, CA Entity {BRAND.identifiers.caEntity}, CA Charitable Trust {BRAND.identifiers.caTrust}, UEI {BRAND.identifiers.uei}, CAGE {BRAND.identifiers.cage}, and {BRAND.identifiers.dnb}.
+              {BRAND.antiFraudNotice} Official programs, contracts, and solicitations are conducted solely under Federal EIN {BRAND.identifiers.ein}, NPI# {BRAND.identifiers.npi}, CA Entity {BRAND.identifiers.caEntity}, CA Charitable Trust {BRAND.identifiers.caTrust}, {BRAND.identifiers.samGov}, {BRAND.identifiers.candidSeal}, and {BRAND.identifiers.dnb}.
             </p>
           </section>
 

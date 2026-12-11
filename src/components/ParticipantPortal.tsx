@@ -20,7 +20,7 @@ const OFFICIAL_CLASSES = [
     dayOfWeek: "Monday",
     startTime: "10:00",
     endTime: "12:00",
-    counselor: "Executive Director"
+    counselor: "APWTH™ Clinical Staff"
   },
   {
     id: "anger-mgmt",

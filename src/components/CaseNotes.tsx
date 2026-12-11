@@ -58,7 +58,7 @@ const DURATIONS = [
 
 export default function CaseNotes({ participantEmail, participantName }: CaseNotesProps) {
   const currentUser = auth.currentUser;
-  const defaultCounselorName = currentUser?.displayName || "Executive Director";
+  const defaultCounselorName = currentUser?.displayName || "APWTH™ Counselor";
   
   // Real-time Notes
   const [notes, setNotes] = useState<CaseNoteItem[]>([]);

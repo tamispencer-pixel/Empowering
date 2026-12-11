@@ -1136,7 +1136,7 @@ export default function WorkforcePartnerDatabase() {
             <div className="bg-slate-900 text-white p-5 rounded-2xl space-y-3 border border-slate-800">
               <span className="text-[10px] uppercase font-mono tracking-widest text-emerald-400 font-bold block">Central Organization Narrative · Est. 2006</span>
               <p className="text-xs text-slate-300 leading-relaxed font-serif italic">
-                "A Place Where There’s Hope™ (APWTH™), founded in 2006 by Tami Spencer™, is an established California 501(c)(3) nonprofit (NPI# 1770386245 · D&amp;B Listed) delivering multi-city &amp; multi-state digital self-sufficiency, Youth Programs, Construction Trades, OJT placements, paid internships, and employer partnerships."
+                "A Place Where There’s Hope™ (APWTH™), established in 2006, is a California 501(c)(3) nonprofit (NPI# 1770386245 · D&amp;B Listed) delivering multi-city &amp; multi-state digital self-sufficiency, Youth Programs, Construction Trades, OJT placements, paid internships, and employer partnerships."
               </p>
             </div>
 
