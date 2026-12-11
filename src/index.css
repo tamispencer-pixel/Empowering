@@ -1,0 +1,54 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Confidential roster browser protection */
+.confidential-roster {
+  user-select: none;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+}
+
+/* Hide roster content during print */
+@media print {
+  .confidential-roster {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  body::before {
+    content: "CONFIDENTIAL / UNAUTHORIZED PRINT";
+    position: fixed;
+    top: 35%;
+    left: 5%;
+    width: 90%;
+    text-align: center;
+    font-size: 64px;
+    font-weight: bold;
+    color: rgba(220, 38, 38, 0.18);
+    transform: rotate(-25deg);
+    z-index: 999999;
+  }
+
+  body * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-spin-slow {
+  animation: spin 8s linear infinite;
+}

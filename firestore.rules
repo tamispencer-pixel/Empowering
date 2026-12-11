@@ -1,0 +1,158 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Core Authorization Helpers
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isApprovedAdmin() {
+      return isAuthenticated() && (
+        request.auth.token.email == 'tamispencer@apwth.org' ||
+        (request.auth.token.keys().hasAny(['admin', 'role']) && (request.auth.token.admin == true || request.auth.token.role == 'admin'))
+      );
+    }
+
+    // Default deny-all catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Submissions: Public can submit intake with validation; read/update/delete restricted to approved administrators
+    match /submissions/{submissionId} {
+      allow create: if request.resource.data.name is string 
+                    && request.resource.data.email is string 
+                    && request.resource.data.program is string;
+      allow read, update, delete: if isApprovedAdmin();
+    }
+    
+    // Volunteers: Public can submit volunteer/counselor applications; read/update/delete restricted to approved administrators
+    match /volunteers/{volunteerId} {
+      allow create: if request.resource.data.name is string 
+                    && request.resource.data.email is string 
+                    && request.resource.data.role is string 
+                    && request.resource.data.consent == true;
+      allow read, update, delete: if isApprovedAdmin();
+    }
+
+    // Synchronized confidential files and court documentation (Admin only)
+    match /files_sync/{fileSyncId} {
+      allow read, write: if isApprovedAdmin();
+    }
+
+    // Class registrations (schedules & personal conflicts)
+    match /class_registrations/{regId} {
+      allow read, write: if isApprovedAdmin();
+    }
+
+    // Chores (monitored housing & daily accountability)
+    match /chores/{choreId} {
+      allow read, write: if isApprovedAdmin();
+    }
+
+    // Appointments (medical, counseling, job search logs)
+    match /appointments/{apptId} {
+      allow read, write: if isApprovedAdmin();
+    }
+
+    // Rental Placements & Sobriety tracking
+    match /rental_placements/{placementId} {
+      allow read, write: if isApprovedAdmin();
+    }
+
+    // Counselor session logs (court certified sign-in sheets)
+    match /counselor_logs/{logId} {
+      allow read, write: if isApprovedAdmin();
+    }
+
+    // Strategic Milestones
+    match /milestones/{milestoneId} {
+      allow read, write: if isApprovedAdmin();
+    }
+
+    // Google Voice Inquiries & Call Transcripts
+    match /inquiries/{inquiryId} {
+      allow read, write: if isApprovedAdmin();
+    }
+
+    // Compliance Docs & Scanned Certificates
+    match /compliance_docs/{docId} {
+      allow read, write: if isApprovedAdmin();
+    }
+
+    // Community Partners & Referral Agencies
+    match /partners/{partnerId} {
+      allow read, write: if isApprovedAdmin();
+    }
+
+    // Reentry Mandates & Case Diversion tracking
+    match /reentry_mandates/{mandateId} {
+      allow read, write: if isApprovedAdmin();
+    }
+
+    // Daily Check-in records (Admin only)
+    match /daily_checkins/{checkinId} {
+      allow read, write: if isApprovedAdmin();
+    }
+
+    // Program Calendar Events (Admin only)
+    match /program_calendar_events/{eventId} {
+      allow read, write: if isApprovedAdmin();
+    }
+
+    // Encrypted Admin Client Notes (Zero-knowledge AES-256)
+    match /admin_secure_notes/{noteId} {
+      allow read, write: if isApprovedAdmin();
+    }
+
+    // Daily Administrative Check-In Logs
+    match /admin_daily_checkins/{logId} {
+      allow read, write: if isApprovedAdmin();
+    }
+
+    // Administrative Activity Logs (Admin only)
+    match /logs/{logId} {
+      allow read, write: if isApprovedAdmin();
+    }
+
+    // Emergency Readiness Registry (Public create with validation; admin read/update/delete)
+    match /emergency_registrants/{registrantId} {
+      allow create: if request.resource.data.fullName is string 
+                    && request.resource.data.email is string 
+                    && request.resource.data.phone is string 
+                    && request.resource.data.consent == true;
+      allow read, update, delete: if isApprovedAdmin();
+    }
+
+    function isValidGisProperty(data) {
+      return data.propertyName is string && data.propertyName.size() > 0 && data.propertyName.size() <= 160
+             && data.address is string && data.address.size() > 0 && data.address.size() <= 200
+             && data.city is string && data.city.size() > 0 && data.city.size() <= 100
+             && data.propertyType is string && data.propertyType.size() <= 60
+             && data.proposedConversion is string && data.proposedConversion.size() <= 80
+             && data.status in ['Vacant', 'Under Conversion', 'Active Operational'];
+    }
+
+    // GIS Property & Facility Conversion Intelligence (Admin only)
+    match /gis_properties/{propertyId} {
+      allow read: if isApprovedAdmin();
+      allow create, update: if isApprovedAdmin()
+                            && propertyId.matches('^[a-zA-Z0-9_\\-]+$')
+                            && isValidGisProperty(request.resource.data);
+      allow delete: if isApprovedAdmin();
+    }
+
+    // Facility Staffing & Behavioral Conduct Vetting (Admin only)
+    match /facility_staffing_vetting/{candidateId} {
+      allow read, write: if isApprovedAdmin();
+    }
+
+    // Prayer Requests & Spiritual Care (Public create with validation; admin read/update/delete)
+    match /prayer_requests/{requestId} {
+      allow create: if request.resource.data.prayerCategory is string 
+                    && request.resource.data.prayerRequestText is string;
+      allow read, update, delete: if isApprovedAdmin();
+    }
+  }
+}

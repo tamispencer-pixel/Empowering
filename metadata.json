@@ -1,0 +1,6 @@
+{
+  "name": "A Place Where There's Hope",
+  "description": "A Place Where There's Hope provides supportive community programs including Prop 36, Anger Management, Domestic Violence intervention, Parenting classes, transitional housing, and family resources.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

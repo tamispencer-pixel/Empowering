@@ -1,0 +1,402 @@
+{
+  "entities": {
+    "Submission": {
+      "title": "Submission",
+      "description": "A class registration submission",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "program": { "type": "string" },
+        "dateSubmitted": { "type": "string" },
+        "status": { "type": "string" }
+      },
+      "required": ["id", "name", "email", "phone", "program", "dateSubmitted", "status"]
+    },
+    "Volunteer": {
+      "title": "Volunteer",
+      "description": "A volunteer or counselor application",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "cityState": { "type": "string" },
+        "role": { "type": "string" },
+        "qualifications": { "type": "string" },
+        "availability": { "type": "string" },
+        "consent": { "type": "boolean" },
+        "dateSubmitted": { "type": "string" },
+        "status": { "type": "string" }
+      },
+      "required": ["id", "name", "email", "phone", "cityState", "role", "qualifications", "availability", "consent", "dateSubmitted", "status"]
+    },
+    "FileSync": {
+      "title": "FileSync",
+      "description": "An administrative document synchronized with Firestore",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "fileName": { "type": "string" },
+        "fileType": { "type": "string" },
+        "syncUrl": { "type": "string" },
+        "lastSynced": { "type": "string" },
+        "status": { "type": "string" },
+        "uploadedBy": { "type": "string" },
+        "description": { "type": "string" }
+      },
+      "required": ["id", "fileName", "fileType", "syncUrl", "lastSynced", "status", "uploadedBy", "description"]
+    },
+    "ClassRegistration": {
+      "title": "ClassRegistration",
+      "description": "A class scheduled or personal event for a participant with overlap conflict-checking",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "participantId": { "type": "string" },
+        "participantName": { "type": "string" },
+        "title": { "type": "string" },
+        "date": { "type": "string" },
+        "startTime": { "type": "string" },
+        "endTime": { "type": "string" },
+        "isPersonal": { "type": "boolean" },
+        "counselorName": { "type": "string" },
+        "programType": { "type": "string" },
+        "status": { "type": "string" }
+      },
+      "required": ["id", "participantId", "title", "date", "startTime", "endTime", "isPersonal", "status"]
+    },
+    "Chore": {
+      "title": "Chore",
+      "description": "Daily chores assigned to housing efficiency or parenting participants",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "participantId": { "type": "string" },
+        "participantName": { "type": "string" },
+        "choreName": { "type": "string" },
+        "dayOfWeek": { "type": "string" },
+        "programType": { "type": "string" },
+        "weekNumber": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "completedAt": { "type": "string" },
+        "monitoredBy": { "type": "string" }
+      },
+      "required": ["id", "participantId", "choreName", "dayOfWeek", "programType", "completed"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Medical appointments or job searches log for participants and children",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "participantId": { "type": "string" },
+        "participantName": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "date": { "type": "string" },
+        "time": { "type": "string" },
+        "notes": { "type": "string" },
+        "status": { "type": "string" }
+      },
+      "required": ["id", "participantId", "title", "category", "date", "time", "status"]
+    },
+    "RentalPlacement": {
+      "title": "RentalPlacement",
+      "description": "Tracking rent/buy re-entry housing and alcohol recovery placements",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "participantId": { "type": "string" },
+        "participantName": { "type": "string" },
+        "houseAddress": { "type": "string" },
+        "status": { "type": "string" },
+        "rentAmount": { "type": "number" },
+        "entryDate": { "type": "string" },
+        "exitDate": { "type": "string" },
+        "alcoholProgramDetails": { "type": "string" },
+        "notes": { "type": "string" }
+      },
+      "required": ["id", "participantId", "participantName", "houseAddress", "status"]
+    },
+    "CounselorSessionLog": {
+      "title": "CounselorSessionLog",
+      "description": "Official counselor-signed sign-in sheet and class hours to submit to judges",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "counselorEmail": { "type": "string" },
+        "counselorName": { "type": "string" },
+        "programType": { "type": "string" },
+        "classDate": { "type": "string" },
+        "hours": { "type": "number" },
+        "topic": { "type": "string" },
+        "notesToJudge": { "type": "string" },
+        "enrolledParticipants": { "type": "array" },
+        "isCertifiedForCourt": { "type": "boolean" }
+      },
+      "required": ["id", "counselorEmail", "counselorName", "programType", "classDate", "hours", "topic", "isCertifiedForCourt"]
+    },
+    "Milestone": {
+      "title": "Milestone",
+      "description": "Strategic task for July 23 AJCC Webinar preparation",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "task": { "type": "string" },
+        "targetDate": { "type": "string" },
+        "category": { "type": "string" },
+        "completed": { "type": "boolean" }
+      },
+      "required": ["task", "targetDate", "category", "completed"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Caller message from Google Voice & Conversion Lead Center",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "callerName": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "program": { "type": "string" },
+        "leadSource": { "type": "string" },
+        "transcript": { "type": "string" },
+        "status": { "type": "string" },
+        "notes": { "type": "string" }
+      },
+      "required": ["timestamp", "callerName", "phoneNumber", "program", "leadSource", "transcript", "status"]
+    },
+    "ComplianceDoc": {
+      "title": "ComplianceDoc",
+      "description": "Scanned organizational document sorted in folders A, B, or C",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "folder": { "type": "string" },
+        "description": { "type": "string" },
+        "syncDate": { "type": "string" },
+        "status": { "type": "string" },
+        "url": { "type": "string" }
+      },
+      "required": ["name", "folder", "description", "syncDate", "status", "url"]
+    },
+    "Partner": {
+      "title": "Partner",
+      "description": "Local school, adult program, church, or agency in Pomona/Compton",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "serviceArea": { "type": "string" },
+        "contactPerson": { "type": "string" },
+        "referralCount": { "type": "integer" },
+        "sponsorshipStatus": { "type": "string" },
+        "notes": { "type": "string" }
+      },
+      "required": ["name", "category", "serviceArea", "contactPerson", "referralCount", "sponsorshipStatus"]
+    },
+    "ReentryMandate": {
+      "title": "ReentryMandate",
+      "description": "Case mandate for participants in the diversion program",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "participantName": { "type": "string" },
+        "docketCaseNumber": { "type": "string" },
+        "assignedCertifiedClass": { "type": "string" },
+        "amountPaid": { "type": "number" },
+        "estimatedProgramTotal": { "type": "number" },
+        "isCompletionCertificateIssued": { "type": "string" },
+        "audioCoachingNarrativesProgressPct": { "type": "number" },
+        "audioCoachingPlayCount: ": { "type": "number" },
+        "audioGuideMayaComplianceHeard": { "type": "string" },
+        "complianceAuditValidated": { "type": "string" },
+        "registrationLifecycleStage": { "type": "string" }
+      },
+      "required": ["timestamp", "participantName", "docketCaseNumber", "assignedCertifiedClass", "amountPaid", "estimatedProgramTotal", "isCompletionCertificateIssued", "audioCoachingNarrativesProgressPct", "complianceAuditValidated", "registrationLifecycleStage"]
+    },
+    "Log": {
+      "title": "Log",
+      "description": "Administrative system action and security event log entry",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "action": { "type": "string" },
+        "category": { "type": "string" },
+        "admin": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "details": { "type": "string" },
+        "metadata": { "type": "object" }
+      },
+      "required": ["action", "category", "admin", "timestamp"]
+    },
+    "EmergencyRegistrant": {
+      "title": "EmergencyRegistrant",
+      "description": "Sign-up entry for disaster relief and emergency assistance programs",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "cityState": { "type": "string" },
+        "deploymentAvailability": { "type": "string" },
+        "emergencySkills": { "type": "array" },
+        "certificationsOrLicenses": { "type": "string" },
+        "notes": { "type": "string" },
+        "consent": { "type": "boolean" },
+        "dateSubmitted": { "type": "string" },
+        "status": { "type": "string" }
+      },
+      "required": ["fullName", "email", "phone", "cityState", "deploymentAvailability", "consent", "dateSubmitted", "status"]
+    },
+    "GisProperty": {
+      "title": "GisProperty",
+      "description": "GIS-tracked vacant building, car wash, laundromat, or apartment for shower house or therapeutic conversion",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "propertyName": { "type": "string", "maxLength": 160 },
+        "address": { "type": "string", "maxLength": 200 },
+        "city": { "type": "string", "maxLength": 100 },
+        "zip": { "type": "string", "maxLength": 20 },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "propertyType": { "type": "string", "maxLength": 60 },
+        "proposedConversion": { "type": "string", "maxLength": 80 },
+        "waterDrainageInfrastructure": { "type": "string", "maxLength": 80 },
+        "status": {
+          "type": "string",
+          "description": "Operational lifecycle status indicator of the identified property",
+          "enum": ["Vacant", "Under Conversion", "Active Operational"]
+        },
+        "estimatedCapacity": { "type": "integer" },
+        "proximityToInglewoodVenue": { "type": "string", "maxLength": 160 },
+        "jobSlotsCreated": { "type": "integer" },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "addedBy": { "type": "string", "maxLength": 120 },
+        "dateAdded": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["propertyName", "address", "city", "propertyType", "proposedConversion", "status"]
+    },
+    "FacilityStaffCandidate": {
+      "title": "FacilityStaffCandidate",
+      "description": "Workforce candidate vetted for maintaining converted shower houses, therapeutic centers, and bath houses",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "fullName": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "assignedFacilityType": { "type": "string" },
+        "housingStatus": { "type": "string" },
+        "vettingStage": { "type": "string" },
+        "behavioralAssessmentNotes": { "type": "string" },
+        "conductAgreementSigned": { "type": "boolean" },
+        "spiritualSupportRequested": { "type": "boolean" },
+        "status": { "type": "string" }
+      },
+      "required": ["fullName", "phone", "assignedFacilityType", "vettingStage", "conductAgreementSigned", "status"]
+    },
+    "PrayerRequest": {
+      "title": "PrayerRequest",
+      "description": "Confidential spiritual care and intercessory prayer request coordinated with church prayer warriors",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "requesterName": { "type": "string" },
+        "requesterPhone": { "type": "string" },
+        "requesterEmail": { "type": "string" },
+        "isAnonymous": { "type": "boolean" },
+        "prayerCategory": { "type": "string" },
+        "prayerRequestText": { "type": "string" },
+        "assignedPrayerWarrior": { "type": "string" },
+        "intercessionStatus": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "isUrgent": { "type": "boolean" }
+      },
+      "required": ["prayerCategory", "prayerRequestText", "intercessionStatus", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/Submission" },
+      "description": "Class registration submissions"
+    },
+    "/volunteers/{volunteerId}": {
+      "schema": { "$ref": "#/entities/Volunteer" },
+      "description": "Volunteer or counselor applications"
+    },
+    "/files_sync/{fileSyncId}": {
+      "schema": { "$ref": "#/entities/FileSync" },
+      "description": "Administrative synchronized files and documentation link"
+    },
+    "/class_registrations/{regId}": {
+      "schema": { "$ref": "#/entities/ClassRegistration" },
+      "description": "Participant class schedules and personal conflicts"
+    },
+    "/chores/{choreId}": {
+      "schema": { "$ref": "#/entities/Chore" },
+      "description": "Housing and parenting classes daily chores"
+    },
+    "/appointments/{apptId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Participant medical and job search logs"
+    },
+    "/rental_placements/{placementId}": {
+      "schema": { "$ref": "#/entities/RentalPlacement" },
+      "description": "Re-entry housing placements and sobriety metrics"
+    },
+    "/counselor_logs/{logId}": {
+      "schema": { "$ref": "#/entities/CounselorSessionLog" },
+      "description": "Official court-approved counselor session logs and hours"
+    },
+    "/milestones/{milestoneId}": {
+      "schema": { "$ref": "#/entities/Milestone" },
+      "description": "July 23 webinar milestones"
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Google Voice transcripts and conversion tracker"
+    },
+    "/compliance_docs/{docId}": {
+      "schema": { "$ref": "#/entities/ComplianceDoc" },
+      "description": "Sorted folder compliance documents"
+    },
+    "/partners/{partnerId}": {
+      "schema": { "$ref": "#/entities/Partner" },
+      "description": "Partner schools and organizations"
+    },
+    "/reentry_mandates/{mandateId}": {
+      "schema": { "$ref": "#/entities/ReentryMandate" },
+      "description": "Participant court reentry pipelines"
+    },
+    "/logs/{logId}": {
+      "schema": { "$ref": "#/entities/Log" },
+      "description": "Administrative system action and security event logs"
+    },
+    "/emergency_registrants/{registrantId}": {
+      "schema": { "$ref": "#/entities/EmergencyRegistrant" },
+      "description": "Registrants for disaster relief and emergency assistance programs"
+    },
+    "/gis_properties/{propertyId}": {
+      "schema": { "$ref": "#/entities/GisProperty" },
+      "description": "GIS-tracked vacant properties, old car washes, laundromats, and buildings for conversion"
+    },
+    "/facility_staffing_vetting/{candidateId}": {
+      "schema": { "$ref": "#/entities/FacilityStaffCandidate" },
+      "description": "Workforce candidates and behavioral screening records for facility maintenance"
+    },
+    "/prayer_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/PrayerRequest" },
+      "description": "Spiritual care and prayer warrior intercession registry"
+    }
+  }
+}
