@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { db } from '../firebase';
-import { collection, onSnapshot, addDoc, query, orderBy, doc, updateDoc } from 'firebase/firestore';
+import { db, auth } from '../firebase';
+import { onAuthStateChanged } from 'firebase/auth';
+import { collection, onSnapshot, addDoc, query, orderBy, limit } from 'firebase/firestore';
 import { 
   UserCheck, ShieldCheck, Heart, AlertTriangle, CheckCircle2, 
   Briefcase, Search, Plus, Sparkles, Filter, Droplets, Users, FileText, BadgeCheck
 } from 'lucide-react';
 import { logSystemAction } from '../utils/logger';
 import { BRAND } from '../constants/branding';
+import { isVerifiedAdmin } from '../utils/firebaseSecurity';
 
 export interface VettedCandidate {
   id?: string;
@@ -104,10 +106,25 @@ export default function WorkforceVettingPortal() {
   const [formPrayerSupport, setFormPrayerSupport] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
+  const [isAdmin, setIsAdmin] = useState(false);
+
   useEffect(() => {
-    try {
-      const q = query(collection(db, 'facility_staffing_vetting'), orderBy('fullName', 'asc'));
-      const unsubscribe = onSnapshot(q, (snapshot) => {
+    let unsubSnapshot: (() => void) | undefined;
+    const unsubAuth = onAuthStateChanged(auth, (fbUser) => {
+      if (unsubSnapshot) {
+        unsubSnapshot();
+        unsubSnapshot = undefined;
+      }
+      const verified = isVerifiedAdmin(fbUser);
+      setIsAdmin(verified);
+      if (!verified) {
+        setCandidates(INITIAL_CANDIDATES);
+        setLoading(false);
+        return;
+      }
+
+      const q = query(collection(db, 'facility_staffing_vetting'), orderBy('fullName', 'asc'), limit(200));
+      unsubSnapshot = onSnapshot(q, (snapshot) => {
         if (!snapshot.empty) {
           const list: VettedCandidate[] = [];
           snapshot.forEach((d) => {
@@ -118,42 +135,46 @@ export default function WorkforceVettingPortal() {
           setCandidates(INITIAL_CANDIDATES);
         }
         setLoading(false);
-      }, (err) => {
-        console.debug("Workforce vetting collection note:", err);
+      }, () => {
         setCandidates(INITIAL_CANDIDATES);
         setLoading(false);
       });
-      return () => unsubscribe();
-    } catch (e) {
-      setCandidates(INITIAL_CANDIDATES);
-      setLoading(false);
-    }
+    });
+
+    return () => {
+      unsubAuth();
+      if (unsubSnapshot) unsubSnapshot();
+    };
   }, []);
 
   const handleAddCandidate = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isVerifiedAdmin(auth.currentUser)) {
+      setActionNotice("Administrator sign-in is required to save workforce screening records.");
+      return;
+    }
     if (!formName || !formPhone) {
-      alert("Please provide the candidate's name and contact phone number.");
+      setActionNotice("Please provide the candidate's name and contact phone number.");
       return;
     }
 
     if (!formConductAgreed) {
-      alert("Candidate must sign and agree to the Non-Belligerent Peaceful Conduct Code before intake can be completed.");
+      setActionNotice("Candidate must sign and agree to the Non-Belligerent Peaceful Conduct Code before intake can be completed.");
       return;
     }
 
     setSubmitting(true);
     const newCandidate: VettedCandidate = {
-      fullName: formName,
-      phone: formPhone,
-      email: formEmail,
+      fullName: formName.trim().slice(0, 120),
+      phone: formPhone.trim().slice(0, 40),
+      email: formEmail.trim().slice(0, 160),
       assignedFacilityType: formRole,
       housingStatus: formHousing,
       vettingStage: 'Behavioral Screening Passed',
-      behavioralAssessmentNotes: formNotes || "Screened by APWTH Administration. Acknowledged behavioral charter and commitment to maintaining respectful bath house environment.",
+      behavioralAssessmentNotes: (formNotes || "Screened by APWTH Administration. Acknowledged behavioral charter and commitment to maintaining respectful community facility environment.").slice(0, 1000),
       conductAgreementSigned: formConductAgreed,
       spiritualSupportRequested: formPrayerSupport,
-      assignedProperty: formProperty,
+      assignedProperty: formProperty.trim().slice(0, 160),
       dateScreened: new Date().toISOString().split('T')[0],
       status: 'Approved'
     };
@@ -169,11 +190,8 @@ export default function WorkforceVettingPortal() {
       setFormEmail('');
       setFormNotes('');
     } catch (err) {
-      console.warn("Adding to Firestore failed, adding to local state:", err);
-      setCandidates(prev => [newCandidate, ...prev]);
-      setActionNotice(`Candidate "${formName}" added to local roster.`);
-      setTimeout(() => setActionNotice(null), 5000);
-      setShowAddModal(false);
+      console.warn("Adding to Firestore failed:", err);
+      setActionNotice("Unable to save candidate record. Verify administrator permissions.");
     } finally {
       setSubmitting(false);
     }
@@ -207,13 +225,15 @@ export default function WorkforceVettingPortal() {
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
-          <button
-            onClick={() => setShowAddModal(true)}
-            className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
-          >
-            <Plus className="h-4 w-4" />
-            <span>Screen New Candidate</span>
-          </button>
+          {isAdmin && (
+            <button
+              onClick={() => setShowAddModal(true)}
+              className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Screen New Candidate</span>
+            </button>
+          )}
           <a
             href="#gis-properties"
             className="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs rounded-xl transition-all border border-slate-700 flex items-center justify-center gap-2 cursor-pointer"

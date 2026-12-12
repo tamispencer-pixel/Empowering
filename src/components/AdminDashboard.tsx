@@ -1,7 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { db } from '../firebase';
-import { collection, onSnapshot, doc, updateDoc, deleteDoc, addDoc, query, orderBy } from 'firebase/firestore';
+import { db, auth } from '../firebase';
+import { onAuthStateChanged, signOut, User } from 'firebase/auth';
+import { collection, onSnapshot, doc, updateDoc, deleteDoc, addDoc, query, orderBy, limit } from 'firebase/firestore';
 import { Submission, ProgramStatus } from '../types';
+import {
+  CANONICAL_PROGRAMS,
+  normalizeProgramName,
+  isVerifiedAdmin,
+  OperationType,
+  handleFirestoreError,
+} from '../utils/firebaseSecurity';
 import { 
   Users, CheckCircle2, XCircle, AlertCircle, Clock, Trash2, 
   Sparkles, RefreshCw, ShieldAlert, AlertTriangle, FileSpreadsheet, Search,
@@ -31,6 +39,7 @@ import { BRAND, SYSTEM_DIAGNOSTIC } from '../constants/branding';
 import AdminOperationsCard from './AdminOperationsCard';
 import SystemsDiagnosticPanel from './SystemsDiagnosticPanel';
 import CredentialTrustBar from './CredentialTrustBar';
+import GoogleFormWebhookPanel from './GoogleFormWebhookPanel';
 
 interface AuditLog {
   timestamp: string;
@@ -49,46 +58,62 @@ export default function AdminDashboard({ initialTab = 'calendar' }: { initialTab
   }, [initialTab]);
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [loading, setLoading] = useState(true);
+  const [currentUser, setCurrentUser] = useState<User | null>(auth.currentUser);
+  const [authReady, setAuthReady] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterProgram, setFilterProgram] = useState<string>('all');
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [simulating, setSimulating] = useState(false);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
-  // Programmatic load distribution for Recharts Bar Chart
-  const programDistribution = [
-    {
-      name: 'Prop 36',
-      fullName: 'Proposition 36 Diversion',
-      count: submissions.filter(s => s.program === 'Prop 36').length,
-      fill: '#059669', // Emerald
-    },
-    {
-      name: 'Anger Mgmt',
-      fullName: 'Anger Management',
-      count: submissions.filter(s => s.program === 'Anger Management').length,
-      fill: '#0284c7', // Sky
-    },
-    {
-      name: 'Domestic Viol.',
-      fullName: 'Domestic Violence',
-      count: submissions.filter(s => s.program === 'Domestic Violence').length,
-      fill: '#d97706', // Amber
-    },
-    {
-      name: 'Parenting',
-      fullName: 'Parenting Class',
-      count: submissions.filter(s => s.program === 'Parenting Class').length,
-      fill: '#7c3aed', // Purple
-    },
+  const authorizedAdmin = isVerifiedAdmin(currentUser);
+
+  // Reactive Firebase Auth verification for AdminDashboard
+  useEffect(() => {
+    const unsubAuth = onAuthStateChanged(auth, (fbUser) => {
+      if (isVerifiedAdmin(fbUser)) {
+        setCurrentUser(fbUser);
+      } else {
+        setCurrentUser(null);
+        setSubmissions([]);
+      }
+      setAuthReady(true);
+    });
+    return () => unsubAuth();
+  }, []);
+
+  // Programmatic load distribution across all 8 canonical APWTH™ programs
+  const programMeta: Array<{ key: string; shortName: string; fill: string }> = [
+    { key: 'Prop 36', shortName: 'Prop 36', fill: '#059669' },
+    { key: 'Anger Management', shortName: 'Anger Mgmt', fill: '#0284c7' },
+    { key: 'Domestic Violence', shortName: 'Dom. Viol.', fill: '#d97706' },
+    { key: 'Parenting Class', shortName: 'Parenting', fill: '#7c3aed' },
+    { key: 'Sober Transitional Housing', shortName: 'Housing', fill: '#0d9488' },
+    { key: 'Employment & Construction Trades', shortName: 'Employment', fill: '#2563eb' },
+    { key: 'Youth Programs', shortName: 'Youth', fill: '#db2777' },
+    { key: 'Centralized Intake', shortName: 'General', fill: '#475569' },
   ];
+
+  const programDistribution = programMeta.map((meta) => ({
+    name: meta.shortName,
+    fullName: meta.key,
+    count: submissions.filter((s) => normalizeProgramName(s.program) === meta.key).length,
+    fill: meta.fill,
+  }));
 
   // Secure export-to-CSV function triggering persistent Firestore and local audit log
   const handleExportFilteredRosterCSV = async () => {
-    if (filteredSubmissions.length === 0) {
-      alert("No participant records match the current filter criteria to export.");
+    if (!isVerifiedAdmin(auth.currentUser)) {
+      setActionError('Unauthorized export attempt blocked. Verified administrator sign-in required.');
       return;
     }
+    if (filteredSubmissions.length === 0) {
+      setActionError('No participant records match the current filter criteria to export.');
+      return;
+    }
+    setActionError(null);
 
     const escapeCsv = (val: string | undefined | null) => {
       if (val === undefined || val === null) return '""';
@@ -96,13 +121,14 @@ export default function AdminDashboard({ initialTab = 'calendar' }: { initialTab
       return `"${str}"`;
     };
 
-    const headers = ["ID", "Participant Name", "Email", "Phone", "Program", "Date Submitted", "Status"];
+    const headers = ["ID", "Participant Name", "Email", "Phone", "Program", "Source", "Date Submitted", "Status"];
     const rows = filteredSubmissions.map(s => [
       escapeCsv(s.id),
       escapeCsv(s.name),
       escapeCsv(s.email),
       escapeCsv(s.phone),
-      escapeCsv(s.program),
+      escapeCsv(normalizeProgramName(s.program)),
+      escapeCsv(s.source || 'Direct Intake'),
       escapeCsv(s.dateSubmitted),
       escapeCsv(s.status)
     ].join(","));
@@ -227,7 +253,7 @@ export default function AdminDashboard({ initialTab = 'calendar' }: { initialTab
     if (timeoutCountdown <= 0) {
       addAuditLog("Administrative session terminated due to inactivity", "Session");
       setShowTimeoutWarning(false);
-      // Auto logout - return to root hash
+      signOut(auth).catch(() => {});
       window.location.hash = '#';
       return;
     }
@@ -273,60 +299,81 @@ export default function AdminDashboard({ initialTab = 'calendar' }: { initialTab
     }
   };
 
-  // Subscribe to real-time submissions list
+  // Subscribe to real-time submissions list ONLY when verified admin
   useEffect(() => {
-    const q = query(collection(db, 'submissions'), orderBy('dateSubmitted', 'desc'));
+    if (!authReady) return;
+    if (!authorizedAdmin) {
+      setSubmissions([]);
+      setLoading(false);
+      return;
+    }
+
+    const q = query(collection(db, 'submissions'), orderBy('dateSubmitted', 'desc'), limit(250));
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const data: Submission[] = [];
-      snapshot.forEach((doc) => {
-        data.push({ id: doc.id, ...doc.data() } as Submission);
+      snapshot.forEach((docSnap) => {
+        data.push({ id: docSnap.id, ...docSnap.data() } as Submission);
       });
       setSubmissions(data);
       setLoading(false);
     }, (error) => {
-      console.error("Error fetching submissions:", error);
       setLoading(false);
+      try {
+        handleFirestoreError(error, OperationType.LIST, 'submissions');
+      } catch {
+        setSubmissions([]);
+      }
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [authReady, authorizedAdmin]);
 
   const handleUpdateStatus = async (id: string, newStatus: ProgramStatus) => {
+    if (!isVerifiedAdmin(auth.currentUser)) {
+      setActionError('Unauthorized update attempt blocked.');
+      return;
+    }
+    setActionError(null);
     try {
       const docRef = doc(db, 'submissions', id);
       await updateDoc(docRef, { status: newStatus });
       await logSystemAction(`Intake submission status updated to ${newStatus}`, 'Intake', `Record ID: ${id}`);
     } catch (err) {
       console.error("Error updating submission status:", err);
-      alert("Failed to update status. Check permissions.");
+      setActionError("Failed to update status. Verify administrator permissions.");
     }
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this submission record? This action is irreversible.")) {
+    if (!isVerifiedAdmin(auth.currentUser)) {
+      setActionError('Unauthorized delete attempt blocked.');
       return;
     }
+    setActionError(null);
     try {
       await deleteDoc(doc(db, 'submissions', id));
+      setPendingDeleteId(null);
       await logSystemAction(`Intake submission record deleted`, 'Intake', `Record ID: ${id}`);
     } catch (err) {
       console.error("Error deleting submission:", err);
-      alert("Failed to delete record. Check permissions.");
+      setActionError("Failed to delete record. Verify administrator permissions.");
     }
   };
 
-  // Helper to simulate Google Form Submissions
+  // Helper to simulate Google Form Submissions across all canonical programs
   const handleSimulateSubmission = async () => {
+    if (!isVerifiedAdmin(auth.currentUser)) {
+      setActionError('Verified administrator sign-in required.');
+      return;
+    }
     setSimulating(true);
+    setActionError(null);
     const names = ["James Carter", "Maria Rodriguez", "David K. Chen", "Tanisha Jackson", "Sarah O'Connor", "Michael Vance"];
     const emails = ["james.c@gmail.com", "m_rodriguez@yahoo.com", "dchen@outlook.com", "tjackson@apwth.org", "s_oconnor@gmail.com", "mvance@gmail.com"];
     const phones = ["(510) 555-0192", "(415) 555-8822", "(650) 555-0143", "(510) 555-7711", "(408) 555-9281", "(925) 555-3041"];
-    const programs: ('Prop 36' | 'Anger Management' | 'Domestic Violence' | 'Parenting Class')[] = [
-      "Prop 36", "Anger Management", "Domestic Violence", "Parenting Class"
-    ];
 
     const randomIndex = Math.floor(Math.random() * names.length);
-    const randomProgram = programs[Math.floor(Math.random() * programs.length)];
+    const randomProgram = CANONICAL_PROGRAMS[Math.floor(Math.random() * CANONICAL_PROGRAMS.length)];
 
     const fakeSubmission = {
       name: names[randomIndex],
@@ -334,7 +381,8 @@ export default function AdminDashboard({ initialTab = 'calendar' }: { initialTab
       phone: phones[randomIndex],
       program: randomProgram,
       dateSubmitted: new Date().toISOString().split('T')[0],
-      status: 'Pending' as ProgramStatus
+      status: 'Pending' as ProgramStatus,
+      source: 'Admin Simulated Form Submit',
     };
 
     try {
@@ -342,20 +390,23 @@ export default function AdminDashboard({ initialTab = 'calendar' }: { initialTab
       await logSystemAction(`Simulated intake submission generated: ${fakeSubmission.name}`, 'Intake', `Program: ${randomProgram}`);
     } catch (err) {
       console.error("Error simulating submission:", err);
-      alert("Error adding simulated submission. Ensure security rules allow writes.");
+      setActionError("Unable to add simulated submission. Check Firestore rules.");
     } finally {
       setTimeout(() => setSimulating(false), 500);
     }
   };
 
-  // Filter submissions
+  // Filter submissions using canonical normalized program names
   const filteredSubmissions = submissions.filter(sub => {
+    const q = searchTerm.toLowerCase();
     const matchesSearch = 
-      sub.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      sub.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      sub.phone.includes(searchTerm);
+      sub.name.toLowerCase().includes(q) ||
+      sub.email.toLowerCase().includes(q) ||
+      (sub.phone || '').includes(searchTerm) ||
+      (sub.source || '').toLowerCase().includes(q) ||
+      (sub.notes || '').toLowerCase().includes(q);
     
-    const matchesProgram = filterProgram === 'all' || sub.program === filterProgram;
+    const matchesProgram = filterProgram === 'all' || normalizeProgramName(sub.program) === filterProgram;
     const matchesStatus = filterStatus === 'all' || sub.status === filterStatus;
 
     return matchesSearch && matchesProgram && matchesStatus;
@@ -386,6 +437,36 @@ export default function AdminDashboard({ initialTab = 'calendar' }: { initialTab
         return <Clock className="h-4 w-4 shrink-0" />;
     }
   };
+
+  if (!authReady) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 gap-3 text-slate-500">
+        <RefreshCw className="h-7 w-7 text-emerald-600 animate-spin" />
+        <p className="text-xs font-medium">Verifying APWTH™ administrator credentials...</p>
+      </div>
+    );
+  }
+
+  if (!authorizedAdmin) {
+    return (
+      <div className="max-w-xl mx-auto my-12 p-8 bg-red-50 border border-red-200 rounded-3xl text-center space-y-3 shadow-sm">
+        <div className="h-12 w-12 bg-red-100 text-red-700 rounded-2xl flex items-center justify-center mx-auto">
+          <Lock className="h-6 w-6" />
+        </div>
+        <h2 className="text-lg font-bold text-slate-900">Unauthorized Admin Access Blocked</h2>
+        <p className="text-xs text-slate-600 leading-relaxed">
+          The APWTH™ Administration Dashboard is locked under verified email authentication and Firestore Zero-Trust security rules. Read, export, update, and delete actions are disabled for unauthorized sessions.
+        </p>
+        <a
+          href="#login"
+          className="inline-flex items-center gap-2 mt-2 px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-colors"
+        >
+          <ShieldCheck className="h-4 w-4 text-emerald-400" />
+          <span>Sign In as Verified Administrator</span>
+        </a>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -727,20 +808,24 @@ export default function AdminDashboard({ initialTab = 'calendar' }: { initialTab
 
       {activeTab === 'intake' && (
         <>
-          {/* Sync Banner Status */}
-          <div className="bg-blue-50 border border-blue-200 text-blue-800 p-4 rounded-xl flex gap-3">
-            <ShieldAlert className="h-6 w-6 text-blue-600 shrink-0 mt-0.5" />
-            <div className="text-sm">
-              <span className="font-semibold block">Google Form Integration Configuration</span>
-              <p className="mt-1 text-blue-700">
-                The active centralized Google Form submissions are synchronized to this Firestore database via:
-                <span className="font-semibold text-slate-800"> Google Form ➔ Linked Google Sheet ➔ Zapier ➔ Firebase Firestore</span>.
-              </p>
-              <p className="mt-1 text-xs text-blue-600 font-mono">
-                * Connection Status: Remaining external webhook setup required via Zapier triggers. Use the 'Simulate' button above to test database flow directly.
-              </p>
+          {/* Live Centralized Google Form Webhook Integration & Apps Script Setup */}
+          <GoogleFormWebhookPanel />
+
+          {actionError && (
+            <div className="p-3 bg-red-50 border border-red-200 text-red-800 rounded-xl text-xs flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4 text-red-600 shrink-0" />
+                <span>{actionError}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActionError(null)}
+                className="text-red-500 hover:text-red-700 font-bold px-2 cursor-pointer"
+              >
+                ✕
+              </button>
             </div>
-          </div>
+          )}
 
           {/* Print Warning Header (Always visible to caution admin, hidden in printing because the whole roster hides) */}
           <div className="bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-xl flex gap-3">
@@ -839,11 +924,12 @@ export default function AdminDashboard({ initialTab = 'calendar' }: { initialTab
                 onChange={(e) => setFilterProgram(e.target.value)}
                 className="text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
               >
-                <option value="all">All Programs</option>
-                <option value="Prop 36">Prop 36</option>
-                <option value="Anger Management">Anger Management</option>
-                <option value="Domestic Violence">Domestic Violence</option>
-                <option value="Parenting Class">Parenting Class</option>
+                <option value="all">All Programs ({submissions.length})</option>
+                {CANONICAL_PROGRAMS.map((prog) => (
+                  <option key={prog} value={prog}>
+                    {prog}
+                  </option>
+                ))}
               </select>
 
               <select
@@ -916,13 +1002,29 @@ export default function AdminDashboard({ initialTab = 'calendar' }: { initialTab
                             <div className="text-xs text-slate-500 flex flex-col gap-0.5 mt-0.5">
                               <span>{sub.email}</span>
                               <span>{sub.phone}</span>
+                              {sub.cityState && <span className="text-[11px] text-slate-400">{sub.cityState}</span>}
                             </div>
                           </td>
                           <td className="px-6 py-4">
-                            <span className="font-medium text-slate-700">{sub.program}</span>
+                            <div className="font-medium text-slate-800">{normalizeProgramName(sub.program)}</div>
+                            {sub.source && (
+                              <div className="text-[10px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200/70 inline-block px-1.5 py-0.5 rounded mt-1">
+                                {sub.source}
+                              </div>
+                            )}
+                            {sub.notes && (
+                              <div className="text-[11px] text-slate-500 mt-1 max-w-xs truncate" title={sub.notes}>
+                                {sub.notes}
+                              </div>
+                            )}
                           </td>
                           <td className="px-6 py-4 text-xs font-mono">
-                            {sub.dateSubmitted}
+                            <div>{sub.dateSubmitted}</div>
+                            {sub.preferredDate && (
+                              <div className="text-[10px] text-slate-400 mt-0.5">
+                                Pref: {sub.preferredDate} {sub.preferredTime || ''}
+                              </div>
+                            )}
                           </td>
                           <td className="px-6 py-4">
                             <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border ${getStatusStyle(sub.status)}`}>
@@ -956,13 +1058,33 @@ export default function AdminDashboard({ initialTab = 'calendar' }: { initialTab
                               >
                                 Pending
                               </button>
-                              <button
-                                onClick={() => handleDelete(sub.id)}
-                                className="p-1.5 text-slate-400 hover:text-red-600 rounded cursor-pointer transition-colors ml-2"
-                                title="Delete submission record"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </button>
+                              {pendingDeleteId === sub.id ? (
+                                <div className="inline-flex items-center gap-1 ml-1">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDelete(sub.id)}
+                                    className="px-2 py-1 text-[11px] font-bold bg-red-600 hover:bg-red-700 text-white rounded cursor-pointer"
+                                  >
+                                    Confirm
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setPendingDeleteId(null)}
+                                    className="px-2 py-1 text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600 rounded cursor-pointer"
+                                  >
+                                    Cancel
+                                  </button>
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => setPendingDeleteId(sub.id)}
+                                  className="p-1.5 text-slate-400 hover:text-red-600 rounded cursor-pointer transition-colors ml-2"
+                                  title="Delete submission record"
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </button>
+                              )}
                             </div>
                           </td>
                         </tr>
@@ -1072,6 +1194,7 @@ export default function AdminDashboard({ initialTab = 'calendar' }: { initialTab
                 type="button"
                 onClick={() => {
                   setShowTimeoutWarning(false);
+                  signOut(auth).catch(() => {});
                   window.location.hash = '#';
                 }}
                 className="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-xs font-semibold cursor-pointer transition-colors"

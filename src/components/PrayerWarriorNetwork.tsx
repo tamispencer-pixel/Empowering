@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { db } from '../firebase';
-import { collection, onSnapshot, addDoc, query, orderBy, doc, updateDoc } from 'firebase/firestore';
+import { db, auth } from '../firebase';
+import { onAuthStateChanged } from 'firebase/auth';
+import { collection, onSnapshot, addDoc, query, orderBy, limit } from 'firebase/firestore';
 import { 
   Heart, Sparkles, Send, CheckCircle2, ShieldCheck, Clock, 
   MessageCircle, Users, BookOpen, AlertCircle, Share2, Flame, Award, Filter
 } from 'lucide-react';
 import { logSystemAction } from '../utils/logger';
 import { BRAND } from '../constants/branding';
+import { isVerifiedAdmin } from '../utils/firebaseSecurity';
 
 export interface PrayerItem {
   id?: string;
@@ -112,9 +114,20 @@ export default function PrayerWarriorNetwork() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    try {
-      const q = query(collection(db, 'prayer_requests'), orderBy('timestamp', 'desc'));
-      const unsubscribe = onSnapshot(q, (snapshot) => {
+    let unsubSnapshot: (() => void) | undefined;
+    const unsubAuth = onAuthStateChanged(auth, (fbUser) => {
+      if (unsubSnapshot) {
+        unsubSnapshot();
+        unsubSnapshot = undefined;
+      }
+      if (!isVerifiedAdmin(fbUser)) {
+        setPrayers(INITIAL_PRAYERS);
+        setLoading(false);
+        return;
+      }
+
+      const q = query(collection(db, 'prayer_requests'), orderBy('timestamp', 'desc'), limit(200));
+      unsubSnapshot = onSnapshot(q, (snapshot) => {
         if (!snapshot.empty) {
           const list: PrayerItem[] = [];
           snapshot.forEach((d) => {
@@ -125,36 +138,36 @@ export default function PrayerWarriorNetwork() {
           setPrayers(INITIAL_PRAYERS);
         }
         setLoading(false);
-      }, (err) => {
-        console.debug("Prayer requests snapshot note (using initial prayer wall):", err);
+      }, () => {
         setPrayers(INITIAL_PRAYERS);
         setLoading(false);
       });
-      return () => unsubscribe();
-    } catch (e) {
-      setPrayers(INITIAL_PRAYERS);
-      setLoading(false);
-    }
+    });
+
+    return () => {
+      unsubAuth();
+      if (unsubSnapshot) unsubSnapshot();
+    };
   }, []);
 
   const handleSubmitPrayer = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!requestText.trim()) {
-      alert("Please share your prayer request so our prayer warriors can stand in agreement with you.");
+      setActionNotice("Please share your prayer request so our prayer warriors can stand in agreement with you.");
       return;
     }
 
     setSubmitting(true);
     const newPrayer: PrayerItem = {
-      requesterName: isAnon ? "Anonymous Believer" : (name.trim() || "Community Member"),
-      requesterPhone: isAnon ? "" : phone.trim(),
-      requesterEmail: isAnon ? "" : email.trim(),
+      requesterName: (isAnon ? "Anonymous Believer" : (name.trim() || "Community Member")).slice(0, 120),
+      requesterPhone: (isAnon ? "" : phone.trim()).slice(0, 40),
+      requesterEmail: (isAnon ? "" : email.trim()).slice(0, 160),
       isAnonymous: isAnon,
       prayerCategory: category,
-      prayerRequestText: requestText.trim(),
+      prayerRequestText: requestText.trim().slice(0, 1500),
       assignedPrayerWarrior: "APWTH Church Prayer Warrior Network",
       intercessionStatus: "Prayer Warriors Interceding",
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      timestamp: new Date().toISOString(),
       isUrgent,
       prayerCount: 1
     };

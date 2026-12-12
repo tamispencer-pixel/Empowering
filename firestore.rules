@@ -1,17 +1,174 @@
 rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model & Access Control (APWTH™)
+// ===============================================================
+// Public Create-Only (Verified Admin Read/Update/Delete):
+//   - /submissions/{submissionId}
+//   - /volunteers/{volunteerId}
+//   - /emergency_registrants/{registrantId}
+//   - /prayer_requests/{requestId}
+//
+// Strictly Verified Admin-Only (Read/Write):
+//   - /files_sync/{fileSyncId}
+//   - /class_registrations/{regId}
+//   - /chores/{choreId}
+//   - /appointments/{apptId}
+//   - /rental_placements/{placementId}
+//   - /counselor_logs/{logId}
+//   - /milestones/{milestoneId}
+//   - /inquiries/{inquiryId}
+//   - /compliance_docs/{docId}
+//   - /partners/{partnerId}
+//   - /reentry_mandates/{mandateId}
+//   - /daily_checkins/{checkinId}
+//   - /program_calendar_events/{eventId}
+//   - /admin_secure_notes/{noteId}
+//   - /admin_daily_checkins/{logId}
+//   - /logs/{logId}
+//   - /gis_properties/{propertyId}
+//   - /facility_staffing_vetting/{candidateId}
+//   - /case_notes/{noteId}
+//   - /resource_schedules/{scheduleId}
+// ===============================================================
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    
+
     // Core Authorization Helpers
     function isAuthenticated() {
       return request.auth != null;
     }
 
-    function isApprovedAdmin() {
-      return isAuthenticated() && (
-        request.auth.token.email == 'tamispencer@apwth.org' ||
-        (request.auth.token.keys().hasAny(['admin', 'role']) && (request.auth.token.admin == true || request.auth.token.role == 'admin'))
-      );
+    // Strict verified admin identity check: requires verified email matching primary administrator
+    function isVerifiedAdmin() {
+      return isAuthenticated()
+        && request.auth.token.email == 'tamispencer@apwth.org'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(docId) {
+      return docId is string
+        && docId.size() > 0
+        && docId.size() <= 128
+        && docId.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidSubmissionCreate(data) {
+      return data.keys().hasAll(['name', 'email', 'phone', 'program', 'dateSubmitted', 'status'])
+        && data.keys().hasOnly([
+          'name', 'email', 'phone', 'program', 'dateSubmitted', 'status',
+          'source', 'notes', 'preferredDate', 'preferredTime', 'cityState', 'formResponseId'
+        ])
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 120
+        && data.email is string && data.email.size() > 0 && data.email.size() <= 160
+        && data.phone is string && data.phone.size() <= 40
+        && data.program is string && data.program.size() > 0 && data.program.size() <= 100
+        && data.dateSubmitted is string && data.dateSubmitted.size() > 0 && data.dateSubmitted.size() <= 40
+        && data.status == 'Pending'
+        && isOptionalString(data, 'source', 100)
+        && isOptionalString(data, 'notes', 2000)
+        && isOptionalString(data, 'preferredDate', 30)
+        && isOptionalString(data, 'preferredTime', 40)
+        && isOptionalString(data, 'cityState', 120)
+        && isOptionalString(data, 'formResponseId', 128);
+    }
+
+    function isValidSubmissionAdminUpdate(data) {
+      return data.keys().hasOnly([
+          'name', 'email', 'phone', 'program', 'dateSubmitted', 'status',
+          'source', 'notes', 'preferredDate', 'preferredTime', 'cityState', 'formResponseId'
+        ])
+        && data.status in ['Pending', 'Approved', 'Denied', 'Needs Follow-Up']
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 120
+        && data.email is string && data.email.size() > 0 && data.email.size() <= 160
+        && data.program is string && data.program.size() > 0 && data.program.size() <= 100;
+    }
+
+    function isValidVolunteerCreate(data) {
+      return data.keys().hasAll([
+          'name', 'email', 'phone', 'cityState', 'role', 'qualifications',
+          'consent', 'dateSubmitted', 'status'
+        ])
+        && data.keys().hasOnly([
+          'name', 'email', 'phone', 'cityState', 'role', 'qualifications',
+          'availability', 'consent', 'dateSubmitted', 'status',
+          'disasterReadyInterest', 'deploymentWeeks', 'emergencySkills', 'certificationsOrBadges'
+        ])
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 120
+        && data.email is string && data.email.size() > 0 && data.email.size() <= 160
+        && data.phone is string && data.phone.size() > 0 && data.phone.size() <= 40
+        && data.cityState is string && data.cityState.size() > 0 && data.cityState.size() <= 120
+        && data.role in ['Volunteer', 'Counselor', 'Both']
+        && data.qualifications is string && data.qualifications.size() > 0 && data.qualifications.size() <= 2000
+        && isOptionalString(data, 'availability', 200)
+        && data.consent == true
+        && data.dateSubmitted is string && data.dateSubmitted.size() > 0 && data.dateSubmitted.size() <= 40
+        && data.status == 'Pending'
+        && (!('disasterReadyInterest' in data) || data.disasterReadyInterest is bool)
+        && (!('deploymentWeeks' in data) || data.deploymentWeeks == null || (data.deploymentWeeks is string && data.deploymentWeeks.size() <= 40))
+        && (!('emergencySkills' in data) || (data.emergencySkills is list && data.emergencySkills.size() <= 15))
+        && isOptionalString(data, 'certificationsOrBadges', 400);
+    }
+
+    function isValidEmergencyRegistrantCreate(data) {
+      return data.keys().hasAll([
+          'fullName', 'email', 'phone', 'cityState', 'deploymentAvailability',
+          'consent', 'dateSubmitted', 'status'
+        ])
+        && data.keys().hasOnly([
+          'fullName', 'email', 'phone', 'cityState', 'deploymentAvailability',
+          'emergencySkills', 'certificationsOrLicenses', 'notes',
+          'consent', 'dateSubmitted', 'status'
+        ])
+        && data.fullName is string && data.fullName.size() > 0 && data.fullName.size() <= 120
+        && data.email is string && data.email.size() > 0 && data.email.size() <= 160
+        && data.phone is string && data.phone.size() > 0 && data.phone.size() <= 40
+        && data.cityState is string && data.cityState.size() > 0 && data.cityState.size() <= 120
+        && data.deploymentAvailability in ['1-2 weeks', '2-4 weeks', '4+ weeks', 'As needed', 'Local Only']
+        && (!('emergencySkills' in data) || (data.emergencySkills is list && data.emergencySkills.size() <= 15))
+        && isOptionalString(data, 'certificationsOrLicenses', 400)
+        && isOptionalString(data, 'notes', 1500)
+        && data.consent == true
+        && data.dateSubmitted is string && data.dateSubmitted.size() > 0 && data.dateSubmitted.size() <= 40
+        && data.status == 'Registered';
+    }
+
+    function isValidPrayerRequestCreate(data) {
+      return data.keys().hasAll(['prayerCategory', 'prayerRequestText', 'intercessionStatus', 'timestamp'])
+        && data.keys().hasOnly([
+          'requesterName', 'requesterPhone', 'requesterEmail', 'isAnonymous',
+          'prayerCategory', 'prayerRequestText', 'assignedPrayerWarrior',
+          'intercessionStatus', 'timestamp', 'isUrgent', 'prayerCount'
+        ])
+        && isOptionalString(data, 'requesterName', 120)
+        && isOptionalString(data, 'requesterPhone', 40)
+        && isOptionalString(data, 'requesterEmail', 160)
+        && (!('isAnonymous' in data) || data.isAnonymous is bool)
+        && data.prayerCategory is string && data.prayerCategory.size() > 0 && data.prayerCategory.size() <= 100
+        && data.prayerRequestText is string && data.prayerRequestText.size() > 0 && data.prayerRequestText.size() <= 1500
+        && isOptionalString(data, 'assignedPrayerWarrior', 120)
+        && data.intercessionStatus == 'Prayer Warriors Interceding'
+        && data.timestamp is string && data.timestamp.size() > 0 && data.timestamp.size() <= 64
+        && (!('isUrgent' in data) || data.isUrgent is bool)
+        && (!('prayerCount' in data) || (data.prayerCount is int && data.prayerCount >= 0 && data.prayerCount <= 10));
+    }
+
+    function isValidGisProperty(data) {
+      return data.propertyName is string && data.propertyName.size() > 0 && data.propertyName.size() <= 160
+        && data.address is string && data.address.size() > 0 && data.address.size() <= 200
+        && data.city is string && data.city.size() > 0 && data.city.size() <= 100
+        && data.propertyType is string && data.propertyType.size() <= 60
+        && data.proposedConversion is string && data.proposedConversion.size() <= 80
+        && data.status in ['Vacant', 'Under Conversion', 'Active Operational'];
     }
 
     // Default deny-all catch-all
@@ -19,140 +176,144 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // Submissions: Public can submit intake with validation; read/update/delete restricted to approved administrators
+    // ===============================================================
+    // Public Create-Only Collections (Zero Public Read/Update/Delete)
+    // ===============================================================
+
+    // Program intake & Google Form submissions
     match /submissions/{submissionId} {
-      allow create: if request.resource.data.name is string 
-                    && request.resource.data.email is string 
-                    && request.resource.data.program is string;
-      allow read, update, delete: if isApprovedAdmin();
+      allow create: if isValidId(submissionId) && isValidSubmissionCreate(incoming());
+      allow read: if isVerifiedAdmin();
+      allow update: if isVerifiedAdmin() && isValidId(submissionId) && isValidSubmissionAdminUpdate(incoming());
+      allow delete: if isVerifiedAdmin() && isValidId(submissionId);
     }
-    
-    // Volunteers: Public can submit volunteer/counselor applications; read/update/delete restricted to approved administrators
+
+    // Volunteer & counselor applications
     match /volunteers/{volunteerId} {
-      allow create: if request.resource.data.name is string 
-                    && request.resource.data.email is string 
-                    && request.resource.data.role is string 
-                    && request.resource.data.consent == true;
-      allow read, update, delete: if isApprovedAdmin();
+      allow create: if isValidId(volunteerId) && isValidVolunteerCreate(incoming());
+      allow read: if isVerifiedAdmin();
+      allow update, delete: if isVerifiedAdmin() && isValidId(volunteerId);
     }
 
-    // Synchronized confidential files and court documentation (Admin only)
-    match /files_sync/{fileSyncId} {
-      allow read, write: if isApprovedAdmin();
-    }
-
-    // Class registrations (schedules & personal conflicts)
-    match /class_registrations/{regId} {
-      allow read, write: if isApprovedAdmin();
-    }
-
-    // Chores (monitored housing & daily accountability)
-    match /chores/{choreId} {
-      allow read, write: if isApprovedAdmin();
-    }
-
-    // Appointments (medical, counseling, job search logs)
-    match /appointments/{apptId} {
-      allow read, write: if isApprovedAdmin();
-    }
-
-    // Rental Placements & Sobriety tracking
-    match /rental_placements/{placementId} {
-      allow read, write: if isApprovedAdmin();
-    }
-
-    // Counselor session logs (court certified sign-in sheets)
-    match /counselor_logs/{logId} {
-      allow read, write: if isApprovedAdmin();
-    }
-
-    // Strategic Milestones
-    match /milestones/{milestoneId} {
-      allow read, write: if isApprovedAdmin();
-    }
-
-    // Google Voice Inquiries & Call Transcripts
-    match /inquiries/{inquiryId} {
-      allow read, write: if isApprovedAdmin();
-    }
-
-    // Compliance Docs & Scanned Certificates
-    match /compliance_docs/{docId} {
-      allow read, write: if isApprovedAdmin();
-    }
-
-    // Community Partners & Referral Agencies
-    match /partners/{partnerId} {
-      allow read, write: if isApprovedAdmin();
-    }
-
-    // Reentry Mandates & Case Diversion tracking
-    match /reentry_mandates/{mandateId} {
-      allow read, write: if isApprovedAdmin();
-    }
-
-    // Daily Check-in records (Admin only)
-    match /daily_checkins/{checkinId} {
-      allow read, write: if isApprovedAdmin();
-    }
-
-    // Program Calendar Events (Admin only)
-    match /program_calendar_events/{eventId} {
-      allow read, write: if isApprovedAdmin();
-    }
-
-    // Encrypted Admin Client Notes (Zero-knowledge AES-256)
-    match /admin_secure_notes/{noteId} {
-      allow read, write: if isApprovedAdmin();
-    }
-
-    // Daily Administrative Check-In Logs
-    match /admin_daily_checkins/{logId} {
-      allow read, write: if isApprovedAdmin();
-    }
-
-    // Administrative Activity Logs (Admin only)
-    match /logs/{logId} {
-      allow read, write: if isApprovedAdmin();
-    }
-
-    // Emergency Readiness Registry (Public create with validation; admin read/update/delete)
+    // Emergency Readiness Registry
     match /emergency_registrants/{registrantId} {
-      allow create: if request.resource.data.fullName is string 
-                    && request.resource.data.email is string 
-                    && request.resource.data.phone is string 
-                    && request.resource.data.consent == true;
-      allow read, update, delete: if isApprovedAdmin();
+      allow create: if isValidId(registrantId) && isValidEmergencyRegistrantCreate(incoming());
+      allow read: if isVerifiedAdmin();
+      allow update, delete: if isVerifiedAdmin() && isValidId(registrantId);
     }
 
-    function isValidGisProperty(data) {
-      return data.propertyName is string && data.propertyName.size() > 0 && data.propertyName.size() <= 160
-             && data.address is string && data.address.size() > 0 && data.address.size() <= 200
-             && data.city is string && data.city.size() > 0 && data.city.size() <= 100
-             && data.propertyType is string && data.propertyType.size() <= 60
-             && data.proposedConversion is string && data.proposedConversion.size() <= 80
-             && data.status in ['Vacant', 'Under Conversion', 'Active Operational'];
-    }
-
-    // GIS Property & Facility Conversion Intelligence (Admin only)
-    match /gis_properties/{propertyId} {
-      allow read: if isApprovedAdmin();
-      allow create, update: if isApprovedAdmin()
-                            && propertyId.matches('^[a-zA-Z0-9_\\-]+$')
-                            && isValidGisProperty(request.resource.data);
-      allow delete: if isApprovedAdmin();
-    }
-
-    // Facility Staffing & Behavioral Conduct Vetting (Admin only)
-    match /facility_staffing_vetting/{candidateId} {
-      allow read, write: if isApprovedAdmin();
-    }
-
-    // Prayer Requests & Spiritual Care (Public create with validation; admin read/update/delete)
+    // Prayer Requests & Spiritual Care
     match /prayer_requests/{requestId} {
-      allow create: if request.resource.data.prayerCategory is string 
-                    && request.resource.data.prayerRequestText is string;
-      allow read, update, delete: if isApprovedAdmin();
+      allow create: if isValidId(requestId) && isValidPrayerRequestCreate(incoming());
+      allow read: if isVerifiedAdmin();
+      allow update, delete: if isVerifiedAdmin() && isValidId(requestId);
+    }
+
+    // ===============================================================
+    // Strictly Verified Admin-Only Collections
+    // ===============================================================
+
+    match /files_sync/{fileSyncId} {
+      allow read: if isVerifiedAdmin();
+      allow create, update, delete: if isVerifiedAdmin() && isValidId(fileSyncId);
+    }
+
+    match /class_registrations/{regId} {
+      allow read: if isVerifiedAdmin();
+      allow create, update, delete: if isVerifiedAdmin() && isValidId(regId);
+    }
+
+    match /chores/{choreId} {
+      allow read: if isVerifiedAdmin();
+      allow create, update, delete: if isVerifiedAdmin() && isValidId(choreId);
+    }
+
+    match /appointments/{apptId} {
+      allow read: if isVerifiedAdmin();
+      allow create, update, delete: if isVerifiedAdmin() && isValidId(apptId);
+    }
+
+    match /rental_placements/{placementId} {
+      allow read: if isVerifiedAdmin();
+      allow create, update, delete: if isVerifiedAdmin() && isValidId(placementId);
+    }
+
+    match /counselor_logs/{logId} {
+      allow read: if isVerifiedAdmin();
+      allow create, update, delete: if isVerifiedAdmin() && isValidId(logId);
+    }
+
+    match /milestones/{milestoneId} {
+      allow read: if isVerifiedAdmin();
+      allow create, update, delete: if isVerifiedAdmin() && isValidId(milestoneId);
+    }
+
+    match /inquiries/{inquiryId} {
+      allow read: if isVerifiedAdmin();
+      allow create, update, delete: if isVerifiedAdmin() && isValidId(inquiryId);
+    }
+
+    match /compliance_docs/{docId} {
+      allow read: if isVerifiedAdmin();
+      allow create, update, delete: if isVerifiedAdmin() && isValidId(docId);
+    }
+
+    match /partners/{partnerId} {
+      allow read: if isVerifiedAdmin();
+      allow create, update, delete: if isVerifiedAdmin() && isValidId(partnerId);
+    }
+
+    match /reentry_mandates/{mandateId} {
+      allow read: if isVerifiedAdmin();
+      allow create, update, delete: if isVerifiedAdmin() && isValidId(mandateId);
+    }
+
+    match /daily_checkins/{checkinId} {
+      allow read: if isVerifiedAdmin();
+      allow create, update, delete: if isVerifiedAdmin() && isValidId(checkinId);
+    }
+
+    match /program_calendar_events/{eventId} {
+      allow read: if isVerifiedAdmin();
+      allow create, update, delete: if isVerifiedAdmin() && isValidId(eventId);
+    }
+
+    match /admin_secure_notes/{noteId} {
+      allow read: if isVerifiedAdmin();
+      allow create, update, delete: if isVerifiedAdmin() && isValidId(noteId);
+    }
+
+    match /admin_daily_checkins/{logId} {
+      allow read: if isVerifiedAdmin();
+      allow create, update, delete: if isVerifiedAdmin() && isValidId(logId);
+    }
+
+    match /logs/{logId} {
+      allow read: if isVerifiedAdmin();
+      allow create, update, delete: if isVerifiedAdmin() && isValidId(logId);
+    }
+
+    match /gis_properties/{propertyId} {
+      allow read: if isVerifiedAdmin();
+      allow create, update: if isVerifiedAdmin()
+        && isValidId(propertyId)
+        && isValidGisProperty(incoming());
+      allow delete: if isVerifiedAdmin() && isValidId(propertyId);
+    }
+
+    match /facility_staffing_vetting/{candidateId} {
+      allow read: if isVerifiedAdmin();
+      allow create, update, delete: if isVerifiedAdmin() && isValidId(candidateId);
+    }
+
+    match /case_notes/{noteId} {
+      allow read: if isVerifiedAdmin();
+      allow create, update, delete: if isVerifiedAdmin() && isValidId(noteId);
+    }
+
+    match /resource_schedules/{scheduleId} {
+      allow read: if isVerifiedAdmin();
+      allow create, update, delete: if isVerifiedAdmin() && isValidId(scheduleId);
     }
   }
 }

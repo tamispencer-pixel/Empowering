@@ -52,15 +52,15 @@ export default function EmergencyReadinessRegistry() {
     setError(null);
 
     const registrantData = {
-      fullName: fullName.trim(),
-      email: email.trim().toLowerCase(),
-      phone: phone.trim(),
-      cityState: cityState.trim(),
+      fullName: fullName.trim().slice(0, 120),
+      email: email.trim().toLowerCase().slice(0, 160),
+      phone: phone.trim().slice(0, 40),
+      cityState: cityState.trim().slice(0, 120),
       deploymentAvailability,
-      emergencySkills: selectedSkills,
-      certificationsOrLicenses: certificationsOrLicenses.trim(),
-      notes: notes.trim(),
-      consent,
+      emergencySkills: selectedSkills.slice(0, 12),
+      certificationsOrLicenses: certificationsOrLicenses.trim().slice(0, 400),
+      notes: notes.trim().slice(0, 1500),
+      consent: true,
       dateSubmitted: new Date().toISOString().split('T')[0],
       status: 'Registered' as const
     };

@@ -5,9 +5,15 @@ export interface Submission {
   name: string;
   email: string;
   phone: string;
-  program: 'Prop 36' | 'Anger Management' | 'Domestic Violence' | 'Parenting Class';
+  program: string;
   dateSubmitted: string;
   status: ProgramStatus;
+  source?: string;
+  notes?: string;
+  preferredDate?: string;
+  preferredTime?: string;
+  cityState?: string;
+  formResponseId?: string;
 }
 
 export interface Volunteer {

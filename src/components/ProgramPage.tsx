@@ -10,6 +10,7 @@ import CandidSeal from './CandidSeal';
 import AdminOperationsCard from './AdminOperationsCard';
 import CredentialTrustBar from './CredentialTrustBar';
 import { BRAND } from '../constants/branding';
+import { normalizeProgramName } from '../utils/firebaseSecurity';
 
 interface ProgramPageProps {
   programKey: 'prop36' | 'housing' | 'employment' | 'domestic-violence' | 'parenting' | 'services';
@@ -27,17 +28,22 @@ export default function ProgramPage({ programKey }: ProgramPageProps) {
 
   const handleBookingSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const cleanName = bookingName.trim().slice(0, 120);
+    const cleanEmail = (bookingEmail.trim() || 'appointment-request@apwth.org').toLowerCase().slice(0, 160);
+    const cleanPhone = bookingPhone.trim().slice(0, 40);
+    if (!cleanName || !cleanPhone) return;
+
     try {
       await addDoc(collection(db, 'submissions'), {
-        name: bookingName.trim(),
-        email: (bookingEmail.trim() || 'appointment-request@apwth.org').toLowerCase(),
-        phone: bookingPhone.trim(),
-        program: getProgramData().title,
+        name: cleanName,
+        email: cleanEmail,
+        phone: cleanPhone,
+        program: normalizeProgramName(getProgramData().title),
         dateSubmitted: new Date().toISOString().split('T')[0],
-        preferredDate: bookingDate,
-        preferredTime: bookingTime,
+        preferredDate: bookingDate.slice(0, 20),
+        preferredTime: bookingTime.slice(0, 30),
         status: 'Pending',
-        source: `Program Page (${programKey})`
+        source: `Program Page (${programKey})`.slice(0, 80)
       });
     } catch (err) {
       console.warn('Program booking submission fallback:', err);

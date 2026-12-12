@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { db, auth } from '../firebase';
-import { collection, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy } from 'firebase/firestore';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { collection, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy, limit } from 'firebase/firestore';
 import { Volunteer, Submission, ProgramStatus, EmergencyRegistrant } from '../types';
 import SecureAdminNotes from './SecureAdminNotes';
 import { logSystemAction } from '../utils/logger';
-import { BRAND } from '../constants/branding';
+import { BRAND, SYSTEM_DIAGNOSTIC } from '../constants/branding';
+import { isVerifiedAdmin, OperationType, handleFirestoreError } from '../utils/firebaseSecurity';
 import { 
   ShieldAlert, RefreshCw, Trash2, CheckCircle2, XCircle, 
   AlertTriangle, Clock, Search, FileSpreadsheet, Download,
@@ -35,7 +37,24 @@ export default function RosterDashboard() {
   const [warningDismissed, setWarningDismissed] = useState<boolean>(false);
   const [lastSensitivityTrigger, setLastSensitivityTrigger] = useState<{ action: string; timestamp: string } | null>(null);
 
-  const currentUser = auth.currentUser;
+  const [currentUser, setCurrentUser] = useState<User | null>(auth.currentUser);
+  const [authReady, setAuthReady] = useState(false);
+  const authorizedAdmin = isVerifiedAdmin(currentUser);
+
+  useEffect(() => {
+    const unsubAuth = onAuthStateChanged(auth, (fbUser) => {
+      if (isVerifiedAdmin(fbUser)) {
+        setCurrentUser(fbUser);
+      } else {
+        setCurrentUser(null);
+        setVolunteers([]);
+        setParticipants([]);
+        setEmergencyRegistrants([]);
+      }
+      setAuthReady(true);
+    });
+    return () => unsubAuth();
+  }, []);
 
   // Helper to trigger the Data Sensitivity Warning
   const triggerSensitivityWarning = (actionText: string) => {
@@ -46,41 +65,63 @@ export default function RosterDashboard() {
     setLastSensitivityTrigger({ action: actionText, timestamp: timeStr });
   };
 
-  // Real-time listener for volunteers list
+  // Real-time listeners strictly gated on verified administrator auth
   useEffect(() => {
-    const qVol = query(collection(db, 'volunteers'), orderBy('dateSubmitted', 'desc'));
+    if (!authReady) return;
+    if (!authorizedAdmin) {
+      setVolunteers([]);
+      setParticipants([]);
+      setEmergencyRegistrants([]);
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    const qVol = query(collection(db, 'volunteers'), orderBy('dateSubmitted', 'desc'), limit(250));
     const unsubVol = onSnapshot(qVol, (snapshot) => {
       const data: Volunteer[] = [];
-      snapshot.forEach((doc) => {
-        data.push({ id: doc.id, ...doc.data() } as Volunteer);
+      snapshot.forEach((d) => {
+        data.push({ id: d.id, ...d.data() } as Volunteer);
       });
       setVolunteers(data);
     }, (error) => {
-      console.error("Error fetching volunteers roster:", error);
+      try {
+        handleFirestoreError(error, OperationType.LIST, 'volunteers');
+      } catch {
+        setVolunteers([]);
+      }
     });
 
-    const qSub = query(collection(db, 'submissions'), orderBy('dateSubmitted', 'desc'));
+    const qSub = query(collection(db, 'submissions'), orderBy('dateSubmitted', 'desc'), limit(250));
     const unsubSub = onSnapshot(qSub, (snapshot) => {
       const data: Submission[] = [];
-      snapshot.forEach((doc) => {
-        data.push({ id: doc.id, ...doc.data() } as Submission);
+      snapshot.forEach((d) => {
+        data.push({ id: d.id, ...d.data() } as Submission);
       });
       setParticipants(data);
       setLoading(false);
     }, (error) => {
-      console.error("Error fetching participants roster:", error);
       setLoading(false);
+      try {
+        handleFirestoreError(error, OperationType.LIST, 'submissions');
+      } catch {
+        setParticipants([]);
+      }
     });
 
-    const qEmergency = query(collection(db, 'emergency_registrants'), orderBy('dateSubmitted', 'desc'));
+    const qEmergency = query(collection(db, 'emergency_registrants'), orderBy('dateSubmitted', 'desc'), limit(250));
     const unsubEmergency = onSnapshot(qEmergency, (snapshot) => {
       const data: EmergencyRegistrant[] = [];
-      snapshot.forEach((doc) => {
-        data.push({ id: doc.id, ...doc.data() } as EmergencyRegistrant);
+      snapshot.forEach((d) => {
+        data.push({ id: d.id, ...d.data() } as EmergencyRegistrant);
       });
       setEmergencyRegistrants(data);
     }, (error) => {
-      console.error("Error fetching emergency registrants:", error);
+      try {
+        handleFirestoreError(error, OperationType.LIST, 'emergency_registrants');
+      } catch {
+        setEmergencyRegistrants([]);
+      }
     });
 
     return () => {
@@ -88,31 +129,49 @@ export default function RosterDashboard() {
       unsubSub();
       unsubEmergency();
     };
-  }, []);
+  }, [authReady, authorizedAdmin]);
 
   const handleUpdateVolunteerStatus = async (id: string, newStatus: ProgramStatus) => {
+    if (!isVerifiedAdmin(auth.currentUser)) {
+      setExportNotice('Access Denied: Verified administrator authentication required to update volunteer records.');
+      return;
+    }
     try {
       const docRef = doc(db, 'volunteers', id);
       await updateDoc(docRef, { status: newStatus });
       await logSystemAction(`Volunteer status updated to ${newStatus}`, 'Roster', `Record ID: ${id}`);
     } catch (err) {
-      console.error("Error updating volunteer status:", err);
-      alert("Failed to update status. Check permissions.");
+      try {
+        handleFirestoreError(err, OperationType.UPDATE, `volunteers/${id}`);
+      } catch {
+        setExportNotice('Failed to update volunteer status. Check administrator permissions.');
+      }
     }
   };
 
   const handleUpdateParticipantStatus = async (id: string, newStatus: ProgramStatus) => {
+    if (!isVerifiedAdmin(auth.currentUser)) {
+      setExportNotice('Access Denied: Verified administrator authentication required to update participant records.');
+      return;
+    }
     try {
       const docRef = doc(db, 'submissions', id);
       await updateDoc(docRef, { status: newStatus });
       await logSystemAction(`Participant status updated to ${newStatus}`, 'Roster', `Record ID: ${id}`);
     } catch (err) {
-      console.error("Error updating participant status:", err);
-      alert("Failed to update status. Check permissions.");
+      try {
+        handleFirestoreError(err, OperationType.UPDATE, `submissions/${id}`);
+      } catch {
+        setExportNotice('Failed to update participant status. Check administrator permissions.');
+      }
     }
   };
 
   const handleDeleteVolunteer = async (id: string) => {
+    if (!isVerifiedAdmin(auth.currentUser)) {
+      setExportNotice('Access Denied: Verified administrator authentication required to delete volunteer records.');
+      return;
+    }
     if (!confirm("Are you sure you want to delete this volunteer application? This action is irreversible.")) {
       return;
     }
@@ -120,12 +179,19 @@ export default function RosterDashboard() {
       await deleteDoc(doc(db, 'volunteers', id));
       await logSystemAction(`Volunteer record deleted`, 'Roster', `Record ID: ${id}`);
     } catch (err) {
-      console.error("Error deleting volunteer:", err);
-      alert("Failed to delete record. Check permissions.");
+      try {
+        handleFirestoreError(err, OperationType.DELETE, `volunteers/${id}`);
+      } catch {
+        setExportNotice('Failed to delete volunteer record. Check administrator permissions.');
+      }
     }
   };
 
   const handleDeleteParticipant = async (id: string) => {
+    if (!isVerifiedAdmin(auth.currentUser)) {
+      setExportNotice('Access Denied: Verified administrator authentication required to delete participant records.');
+      return;
+    }
     if (!confirm("Are you sure you want to delete this participant record? This action is irreversible.")) {
       return;
     }
@@ -133,23 +199,37 @@ export default function RosterDashboard() {
       await deleteDoc(doc(db, 'submissions', id));
       await logSystemAction(`Participant record deleted`, 'Roster', `Record ID: ${id}`);
     } catch (err) {
-      console.error("Error deleting participant record:", err);
-      alert("Failed to delete record. Check permissions.");
+      try {
+        handleFirestoreError(err, OperationType.DELETE, `submissions/${id}`);
+      } catch {
+        setExportNotice('Failed to delete participant record. Check administrator permissions.');
+      }
     }
   };
 
   const handleUpdateEmergencyStatus = async (id: string, newStatus: EmergencyRegistrant['status']) => {
+    if (!isVerifiedAdmin(auth.currentUser)) {
+      setExportNotice('Access Denied: Verified administrator authentication required to update emergency records.');
+      return;
+    }
     try {
       const docRef = doc(db, 'emergency_registrants', id);
       await updateDoc(docRef, { status: newStatus });
       await logSystemAction(`Emergency registrant status changed to ${newStatus}`, 'Registry', `Registrant ID: ${id}`);
     } catch (err) {
-      console.error("Error updating emergency registrant status:", err);
-      alert("Failed to update status. Check permissions.");
+      try {
+        handleFirestoreError(err, OperationType.UPDATE, `emergency_registrants/${id}`);
+      } catch {
+        setExportNotice('Failed to update emergency registrant status. Check administrator permissions.');
+      }
     }
   };
 
   const handleDeleteEmergencyRegistrant = async (id: string) => {
+    if (!isVerifiedAdmin(auth.currentUser)) {
+      setExportNotice('Access Denied: Verified administrator authentication required to delete emergency records.');
+      return;
+    }
     if (!confirm("Are you sure you want to delete this emergency registrant? This action is irreversible.")) {
       return;
     }
@@ -157,16 +237,18 @@ export default function RosterDashboard() {
       await deleteDoc(doc(db, 'emergency_registrants', id));
       await logSystemAction(`Emergency registrant record deleted`, 'Registry', `Registrant ID: ${id}`);
     } catch (err) {
-      console.error("Error deleting emergency registrant:", err);
-      alert("Failed to delete registrant. Check permissions.");
+      try {
+        handleFirestoreError(err, OperationType.DELETE, `emergency_registrants/${id}`);
+      } catch {
+        setExportNotice('Failed to delete emergency registrant. Check administrator permissions.');
+      }
     }
   };
 
   // Secure CSV Export for Active Participants
   const handleExportParticipantsCSV = () => {
-    // Administrative Authorization Check
-    if (!currentUser) {
-      alert("SECURITY ACCESS DENIED: Active participant CSV rosters can only be downloaded by authenticated administrative personnel.");
+    if (!isVerifiedAdmin(auth.currentUser) || !currentUser) {
+      setExportNotice("SECURITY ACCESS DENIED: Active participant CSV rosters can only be downloaded by verified administrative personnel.");
       return;
     }
 
@@ -214,8 +296,8 @@ export default function RosterDashboard() {
 
   // Secure CSV Export for Volunteers
   const handleExportVolunteersCSV = () => {
-    if (!currentUser) {
-      alert("SECURITY ACCESS DENIED: Roster exports are restricted to authenticated administrative roles.");
+    if (!isVerifiedAdmin(auth.currentUser) || !currentUser) {
+      setExportNotice("SECURITY ACCESS DENIED: Roster exports are restricted to verified administrative personnel.");
       return;
     }
 
@@ -384,6 +466,32 @@ export default function RosterDashboard() {
         return <Clock className="h-4 w-4 shrink-0" />;
     }
   };
+
+  if (!authReady) {
+    return (
+      <div className="flex justify-center items-center py-20">
+        <RefreshCw className="h-7 w-7 text-emerald-600 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!authorizedAdmin) {
+    return (
+      <div className="max-w-md mx-auto my-12 bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-4 shadow-sm">
+        <Lock className="h-8 w-8 text-amber-600 mx-auto" />
+        <h2 className="text-lg font-bold text-slate-800">Unauthorized Roster Access Blocked</h2>
+        <p className="text-xs text-slate-500 leading-relaxed">
+          Reads, exports, updates, and deletions on <span className="font-mono">#roster</span> require verified administrator authentication ({SYSTEM_DIAGNOSTIC.primaryAdminEmail}).
+        </p>
+        <a
+          href="#admin-portal-2006"
+          className="inline-flex items-center justify-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold"
+        >
+          Go to Admin Sign In
+        </a>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

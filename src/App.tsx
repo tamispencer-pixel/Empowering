@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { auth, db } from './firebase';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { collection, onSnapshot, addDoc } from 'firebase/firestore';
+import { collection, onSnapshot, addDoc, limit, query } from 'firebase/firestore';
+import { isVerifiedAdmin, normalizeProgramName, testFirestoreConnection } from './utils/firebaseSecurity';
 import { 
   Heart, ShieldCheck, Home, FileSpreadsheet, Lock, LogOut, 
   Menu, X, Sparkles, Phone, HelpCircle, ArrowUpRight, Check, LogIn, Calendar as CalendarIcon,
@@ -73,13 +74,27 @@ export default function App() {
     return () => window.removeEventListener('gmp-quota-exceeded', handleQuota);
   }, []);
 
-  // Real-time Firestore sync for homepage summary card
+  // Validate Firestore connectivity on initial boot
   useEffect(() => {
+    testFirestoreConnection();
+  }, []);
+
+  // Real-time Firestore sync for homepage summary card (strictly gated on verified admin auth)
+  useEffect(() => {
+    if (authLoading || !isVerifiedAdmin(user)) {
+      setStats(prev => ({
+        ...prev,
+        isLive: false,
+        lastUpdated: 'Public Baseline'
+      }));
+      return;
+    }
+
     let unsubSubmissions: (() => void) | undefined;
     let unsubVolunteers: (() => void) | undefined;
 
     try {
-      unsubSubmissions = onSnapshot(collection(db, 'submissions'), (snapshot) => {
+      unsubSubmissions = onSnapshot(query(collection(db, 'submissions'), limit(500)), (snapshot) => {
         let pending = 0;
         snapshot.forEach((doc) => {
           const data = doc.data();
@@ -94,15 +109,14 @@ export default function App() {
           lastUpdated: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         }));
       }, (err) => {
-        // Expected if unauthenticated visitor
-        console.debug("Public view: using baseline metrics for submissions:", err.code);
+        console.debug("Submissions summary listener halted:", err.code);
       });
     } catch (err) {
       console.debug("Submissions snapshot error:", err);
     }
 
     try {
-      unsubVolunteers = onSnapshot(collection(db, 'volunteers'), (snapshot) => {
+      unsubVolunteers = onSnapshot(query(collection(db, 'volunteers'), limit(500)), (snapshot) => {
         setStats(prev => ({
           ...prev,
           registeredVolunteers: snapshot.size > 0 ? snapshot.size : 28,
@@ -110,8 +124,7 @@ export default function App() {
           lastUpdated: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         }));
       }, (err) => {
-        // Expected if unauthenticated visitor
-        console.debug("Public view: using baseline metrics for volunteers:", err.code);
+        console.debug("Volunteers summary listener halted:", err.code);
       });
     } catch (err) {
       console.debug("Volunteers snapshot error:", err);
@@ -121,7 +134,7 @@ export default function App() {
       if (unsubSubmissions) unsubSubmissions();
       if (unsubVolunteers) unsubVolunteers();
     };
-  }, [user]);
+  }, [user, authLoading]);
 
   // Active Print Protection listeners (Ctrl+P / Cmd+P blocking)
   useEffect(() => {
@@ -178,15 +191,12 @@ export default function App() {
   // Monitor Firebase Authentication state
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      if (firebaseUser) {
-        const approvedEmail = SYSTEM_DIAGNOSTIC.primaryAdminEmail;
-        if (firebaseUser.email?.toLowerCase() !== approvedEmail) {
-          console.warn(`Unauthorized login attempt by ${firebaseUser.email}. Automatically terminating session.`);
-          await signOut(auth);
-          setUser(null);
-          setAuthLoading(false);
-          return;
-        }
+      if (firebaseUser && !isVerifiedAdmin(firebaseUser)) {
+        console.warn(`Unauthorized or unverified login attempt by ${firebaseUser.email || 'unknown'}. Automatically terminating session.`);
+        await signOut(auth);
+        setUser(null);
+        setAuthLoading(false);
+        return;
       }
       setUser(firebaseUser);
       setAuthLoading(false);
@@ -213,7 +223,7 @@ export default function App() {
     }
     
     const approvedEmail = SYSTEM_DIAGNOSTIC.primaryAdminEmail;
-    const isAuthorized = user && user.email?.toLowerCase() === approvedEmail;
+    const isAuthorized = isVerifiedAdmin(user);
 
     if (!user || !isAuthorized) {
       return (
@@ -1354,13 +1364,14 @@ export default function App() {
                   e.preventDefault();
                   try {
                     await addDoc(collection(db, 'submissions'), {
-                      name: bookingName.trim(),
-                      email: (bookingEmail.trim() || 'appointment-request@apwth.org').toLowerCase(),
-                      phone: bookingPhone.trim(),
-                      program: bookingProgram,
+                      name: bookingName.trim().slice(0, 120),
+                      email: (bookingEmail.trim() || 'appointment-request@apwth.org').toLowerCase().slice(0, 160),
+                      phone: bookingPhone.trim().slice(0, 40),
+                      program: normalizeProgramName(bookingProgram),
                       dateSubmitted: new Date().toISOString().split('T')[0],
-                      preferredDate: bookingDate,
-                      preferredTime: bookingTime,
+                      preferredDate: bookingDate.slice(0, 30),
+                      preferredTime: bookingTime.slice(0, 30),
+                      notes: `Requested Service: ${bookingProgram}`.slice(0, 1000),
                       status: 'Pending',
                       source: 'Calendar Booking Modal'
                     });

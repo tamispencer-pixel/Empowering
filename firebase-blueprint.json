@@ -2,153 +2,166 @@
   "entities": {
     "Submission": {
       "title": "Submission",
-      "description": "A class registration submission",
+      "description": "A program intake or class registration submission",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "name": { "type": "string" },
-        "email": { "type": "string" },
-        "phone": { "type": "string" },
-        "program": { "type": "string" },
-        "dateSubmitted": { "type": "string" },
-        "status": { "type": "string" }
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "program": { "type": "string", "maxLength": 100 },
+        "dateSubmitted": { "type": "string", "maxLength": 40 },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Approved", "Denied", "Needs Follow-Up"]
+        },
+        "source": { "type": "string", "maxLength": 100 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "preferredDate": { "type": "string", "maxLength": 30 },
+        "preferredTime": { "type": "string", "maxLength": 40 },
+        "cityState": { "type": "string", "maxLength": 120 },
+        "formResponseId": { "type": "string", "maxLength": 128 }
       },
-      "required": ["id", "name", "email", "phone", "program", "dateSubmitted", "status"]
+      "required": ["name", "email", "phone", "program", "dateSubmitted", "status"]
     },
     "Volunteer": {
       "title": "Volunteer",
       "description": "A volunteer or counselor application",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "name": { "type": "string" },
-        "email": { "type": "string" },
-        "phone": { "type": "string" },
-        "cityState": { "type": "string" },
-        "role": { "type": "string" },
-        "qualifications": { "type": "string" },
-        "availability": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "cityState": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["Volunteer", "Counselor", "Both"] },
+        "qualifications": { "type": "string", "maxLength": 2000 },
+        "availability": { "type": "string", "maxLength": 200 },
         "consent": { "type": "boolean" },
-        "dateSubmitted": { "type": "string" },
-        "status": { "type": "string" }
+        "dateSubmitted": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["Pending", "Approved", "Denied", "Needs Follow-Up"] },
+        "disasterReadyInterest": { "type": "boolean" },
+        "deploymentWeeks": { "type": "string", "maxLength": 40 },
+        "emergencySkills": { "type": "array" },
+        "certificationsOrBadges": { "type": "string", "maxLength": 400 }
       },
-      "required": ["id", "name", "email", "phone", "cityState", "role", "qualifications", "availability", "consent", "dateSubmitted", "status"]
+      "required": ["name", "email", "phone", "cityState", "role", "qualifications", "consent", "dateSubmitted", "status"]
     },
     "FileSync": {
       "title": "FileSync",
       "description": "An administrative document synchronized with Firestore",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "fileName": { "type": "string" },
-        "fileType": { "type": "string" },
-        "syncUrl": { "type": "string" },
-        "lastSynced": { "type": "string" },
-        "status": { "type": "string" },
-        "uploadedBy": { "type": "string" },
-        "description": { "type": "string" }
+        "id": { "type": "string", "maxLength": 128 },
+        "fileName": { "type": "string", "maxLength": 200 },
+        "fileType": { "type": "string", "maxLength": 60 },
+        "syncUrl": { "type": "string", "maxLength": 500 },
+        "lastSynced": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "maxLength": 40 },
+        "uploadedBy": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 1000 }
       },
-      "required": ["id", "fileName", "fileType", "syncUrl", "lastSynced", "status", "uploadedBy", "description"]
+      "required": ["fileName", "fileType", "syncUrl", "lastSynced", "status", "uploadedBy", "description"]
     },
     "ClassRegistration": {
       "title": "ClassRegistration",
       "description": "A class scheduled or personal event for a participant with overlap conflict-checking",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "participantId": { "type": "string" },
-        "participantName": { "type": "string" },
-        "title": { "type": "string" },
-        "date": { "type": "string" },
-        "startTime": { "type": "string" },
-        "endTime": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128 },
+        "participantId": { "type": "string", "maxLength": 128 },
+        "participantName": { "type": "string", "maxLength": 120 },
+        "title": { "type": "string", "maxLength": 160 },
+        "date": { "type": "string", "maxLength": 30 },
+        "startTime": { "type": "string", "maxLength": 20 },
+        "endTime": { "type": "string", "maxLength": 20 },
         "isPersonal": { "type": "boolean" },
-        "counselorName": { "type": "string" },
-        "programType": { "type": "string" },
-        "status": { "type": "string" }
+        "counselorName": { "type": "string", "maxLength": 120 },
+        "programType": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "maxLength": 40 }
       },
-      "required": ["id", "participantId", "title", "date", "startTime", "endTime", "isPersonal", "status"]
+      "required": ["participantId", "title", "date", "startTime", "endTime", "isPersonal", "status"]
     },
     "Chore": {
       "title": "Chore",
       "description": "Daily chores assigned to housing efficiency or parenting participants",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "participantId": { "type": "string" },
-        "participantName": { "type": "string" },
-        "choreName": { "type": "string" },
-        "dayOfWeek": { "type": "string" },
-        "programType": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128 },
+        "participantId": { "type": "string", "maxLength": 128 },
+        "participantName": { "type": "string", "maxLength": 120 },
+        "choreName": { "type": "string", "maxLength": 160 },
+        "dayOfWeek": { "type": "string", "maxLength": 20 },
+        "programType": { "type": "string", "maxLength": 80 },
         "weekNumber": { "type": "integer" },
         "completed": { "type": "boolean" },
-        "completedAt": { "type": "string" },
-        "monitoredBy": { "type": "string" }
+        "completedAt": { "type": "string", "maxLength": 40 },
+        "monitoredBy": { "type": "string", "maxLength": 120 }
       },
-      "required": ["id", "participantId", "choreName", "dayOfWeek", "programType", "completed"]
+      "required": ["participantId", "choreName", "dayOfWeek", "programType", "completed"]
     },
     "Appointment": {
       "title": "Appointment",
       "description": "Medical appointments or job searches log for participants and children",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "participantId": { "type": "string" },
-        "participantName": { "type": "string" },
-        "title": { "type": "string" },
-        "category": { "type": "string" },
-        "date": { "type": "string" },
-        "time": { "type": "string" },
-        "notes": { "type": "string" },
-        "status": { "type": "string" }
+        "id": { "type": "string", "maxLength": 128 },
+        "participantId": { "type": "string", "maxLength": 128 },
+        "participantName": { "type": "string", "maxLength": 120 },
+        "title": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 60 },
+        "date": { "type": "string", "maxLength": 30 },
+        "time": { "type": "string", "maxLength": 30 },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "maxLength": 40 }
       },
-      "required": ["id", "participantId", "title", "category", "date", "time", "status"]
+      "required": ["participantId", "title", "category", "date", "time", "status"]
     },
     "RentalPlacement": {
       "title": "RentalPlacement",
       "description": "Tracking rent/buy re-entry housing and alcohol recovery placements",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "participantId": { "type": "string" },
-        "participantName": { "type": "string" },
-        "houseAddress": { "type": "string" },
-        "status": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128 },
+        "participantId": { "type": "string", "maxLength": 128 },
+        "participantName": { "type": "string", "maxLength": 120 },
+        "houseAddress": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "maxLength": 60 },
         "rentAmount": { "type": "number" },
-        "entryDate": { "type": "string" },
-        "exitDate": { "type": "string" },
-        "alcoholProgramDetails": { "type": "string" },
-        "notes": { "type": "string" }
+        "entryDate": { "type": "string", "maxLength": 30 },
+        "exitDate": { "type": "string", "maxLength": 30 },
+        "alcoholProgramDetails": { "type": "string", "maxLength": 1000 },
+        "notes": { "type": "string", "maxLength": 1500 }
       },
-      "required": ["id", "participantId", "participantName", "houseAddress", "status"]
+      "required": ["participantId", "participantName", "houseAddress", "status"]
     },
     "CounselorSessionLog": {
       "title": "CounselorSessionLog",
       "description": "Official counselor-signed sign-in sheet and class hours to submit to judges",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "counselorEmail": { "type": "string" },
-        "counselorName": { "type": "string" },
-        "programType": { "type": "string" },
-        "classDate": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128 },
+        "counselorEmail": { "type": "string", "maxLength": 160 },
+        "counselorName": { "type": "string", "maxLength": 120 },
+        "programType": { "type": "string", "maxLength": 80 },
+        "classDate": { "type": "string", "maxLength": 30 },
         "hours": { "type": "number" },
-        "topic": { "type": "string" },
-        "notesToJudge": { "type": "string" },
+        "topic": { "type": "string", "maxLength": 200 },
+        "notesToJudge": { "type": "string", "maxLength": 2000 },
         "enrolledParticipants": { "type": "array" },
         "isCertifiedForCourt": { "type": "boolean" }
       },
-      "required": ["id", "counselorEmail", "counselorName", "programType", "classDate", "hours", "topic", "isCertifiedForCourt"]
+      "required": ["counselorEmail", "counselorName", "programType", "classDate", "hours", "topic", "isCertifiedForCourt"]
     },
     "Milestone": {
       "title": "Milestone",
-      "description": "Strategic task for July 23 AJCC Webinar preparation",
+      "description": "Strategic task for AJCC Webinar and workforce preparation",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "task": { "type": "string" },
-        "targetDate": { "type": "string" },
-        "category": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128 },
+        "task": { "type": "string", "maxLength": 200 },
+        "targetDate": { "type": "string", "maxLength": 30 },
+        "category": { "type": "string", "maxLength": 60 },
         "completed": { "type": "boolean" }
       },
       "required": ["task", "targetDate", "category", "completed"]
@@ -158,15 +171,15 @@
       "description": "Caller message from Google Voice & Conversion Lead Center",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "timestamp": { "type": "string" },
-        "callerName": { "type": "string" },
-        "phoneNumber": { "type": "string" },
-        "program": { "type": "string" },
-        "leadSource": { "type": "string" },
-        "transcript": { "type": "string" },
-        "status": { "type": "string" },
-        "notes": { "type": "string" }
+        "id": { "type": "string", "maxLength": 128 },
+        "timestamp": { "type": "string", "maxLength": 64 },
+        "callerName": { "type": "string", "maxLength": 120 },
+        "phoneNumber": { "type": "string", "maxLength": 40 },
+        "program": { "type": "string", "maxLength": 100 },
+        "leadSource": { "type": "string", "maxLength": 80 },
+        "transcript": { "type": "string", "maxLength": 3000 },
+        "status": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 1500 }
       },
       "required": ["timestamp", "callerName", "phoneNumber", "program", "leadSource", "transcript", "status"]
     },
@@ -175,29 +188,29 @@
       "description": "Scanned organizational document sorted in folders A, B, or C",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "name": { "type": "string" },
-        "folder": { "type": "string" },
-        "description": { "type": "string" },
-        "syncDate": { "type": "string" },
-        "status": { "type": "string" },
-        "url": { "type": "string" }
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 200 },
+        "folder": { "type": "string", "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "syncDate": { "type": "string", "maxLength": 30 },
+        "status": { "type": "string", "maxLength": 40 },
+        "url": { "type": "string", "maxLength": 500 }
       },
       "required": ["name", "folder", "description", "syncDate", "status", "url"]
     },
     "Partner": {
       "title": "Partner",
-      "description": "Local school, adult program, church, or agency in Pomona/Compton",
+      "description": "Local school, adult program, church, or agency in Compton, Watts, Pomona, Paramount, Inglewood, and LA County",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "name": { "type": "string" },
-        "category": { "type": "string" },
-        "serviceArea": { "type": "string" },
-        "contactPerson": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 60 },
+        "serviceArea": { "type": "string", "maxLength": 120 },
+        "contactPerson": { "type": "string", "maxLength": 120 },
         "referralCount": { "type": "integer" },
-        "sponsorshipStatus": { "type": "string" },
-        "notes": { "type": "string" }
+        "sponsorshipStatus": { "type": "string", "maxLength": 60 },
+        "notes": { "type": "string", "maxLength": 1500 }
       },
       "required": ["name", "category", "serviceArea", "contactPerson", "referralCount", "sponsorshipStatus"]
     },
@@ -206,19 +219,19 @@
       "description": "Case mandate for participants in the diversion program",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "timestamp": { "type": "string" },
-        "participantName": { "type": "string" },
-        "docketCaseNumber": { "type": "string" },
-        "assignedCertifiedClass": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128 },
+        "timestamp": { "type": "string", "maxLength": 64 },
+        "participantName": { "type": "string", "maxLength": 120 },
+        "docketCaseNumber": { "type": "string", "maxLength": 80 },
+        "assignedCertifiedClass": { "type": "string", "maxLength": 120 },
         "amountPaid": { "type": "number" },
         "estimatedProgramTotal": { "type": "number" },
-        "isCompletionCertificateIssued": { "type": "string" },
+        "isCompletionCertificateIssued": { "type": "string", "maxLength": 40 },
         "audioCoachingNarrativesProgressPct": { "type": "number" },
-        "audioCoachingPlayCount: ": { "type": "number" },
-        "audioGuideMayaComplianceHeard": { "type": "string" },
-        "complianceAuditValidated": { "type": "string" },
-        "registrationLifecycleStage": { "type": "string" }
+        "audioCoachingPlayCount": { "type": "number" },
+        "audioGuideMayaComplianceHeard": { "type": "string", "maxLength": 40 },
+        "complianceAuditValidated": { "type": "string", "maxLength": 40 },
+        "registrationLifecycleStage": { "type": "string", "maxLength": 80 }
       },
       "required": ["timestamp", "participantName", "docketCaseNumber", "assignedCertifiedClass", "amountPaid", "estimatedProgramTotal", "isCompletionCertificateIssued", "audioCoachingNarrativesProgressPct", "complianceAuditValidated", "registrationLifecycleStage"]
     },
@@ -227,12 +240,12 @@
       "description": "Administrative system action and security event log entry",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "action": { "type": "string" },
-        "category": { "type": "string" },
-        "admin": { "type": "string" },
-        "timestamp": { "type": "string" },
-        "details": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128 },
+        "action": { "type": "string", "maxLength": 240 },
+        "category": { "type": "string", "maxLength": 40 },
+        "admin": { "type": "string", "maxLength": 160 },
+        "timestamp": { "type": "string", "maxLength": 64 },
+        "details": { "type": "string", "maxLength": 1000 },
         "metadata": { "type": "object" }
       },
       "required": ["action", "category", "admin", "timestamp"]
@@ -242,24 +255,27 @@
       "description": "Sign-up entry for disaster relief and emergency assistance programs",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "fullName": { "type": "string" },
-        "email": { "type": "string" },
-        "phone": { "type": "string" },
-        "cityState": { "type": "string" },
-        "deploymentAvailability": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "cityState": { "type": "string", "maxLength": 120 },
+        "deploymentAvailability": {
+          "type": "string",
+          "enum": ["1-2 weeks", "2-4 weeks", "4+ weeks", "As needed", "Local Only"]
+        },
         "emergencySkills": { "type": "array" },
-        "certificationsOrLicenses": { "type": "string" },
-        "notes": { "type": "string" },
+        "certificationsOrLicenses": { "type": "string", "maxLength": 400 },
+        "notes": { "type": "string", "maxLength": 1500 },
         "consent": { "type": "boolean" },
-        "dateSubmitted": { "type": "string" },
-        "status": { "type": "string" }
+        "dateSubmitted": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["Registered", "Verified", "Deployed", "Inactive"] }
       },
       "required": ["fullName", "email", "phone", "cityState", "deploymentAvailability", "consent", "dateSubmitted", "status"]
     },
     "GisProperty": {
       "title": "GisProperty",
-      "description": "GIS-tracked vacant building, car wash, laundromat, or apartment for shower house or therapeutic conversion",
+      "description": "GIS-tracked community properties and bath houses across Los Angeles County",
       "type": "object",
       "properties": {
         "id": { "type": "string", "maxLength": 128 },
@@ -277,6 +293,7 @@
           "description": "Operational lifecycle status indicator of the identified property",
           "enum": ["Vacant", "Under Conversion", "Active Operational"]
         },
+        "subStage": { "type": "string", "maxLength": 80 },
         "estimatedCapacity": { "type": "integer" },
         "proximityToInglewoodVenue": { "type": "string", "maxLength": 160 },
         "jobSlotsCreated": { "type": "integer" },
@@ -288,20 +305,20 @@
     },
     "FacilityStaffCandidate": {
       "title": "FacilityStaffCandidate",
-      "description": "Workforce candidate vetted for maintaining converted shower houses, therapeutic centers, and bath houses",
+      "description": "Workforce candidate vetted for maintaining community facilities and bath houses",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "fullName": { "type": "string" },
-        "phone": { "type": "string" },
-        "email": { "type": "string" },
-        "assignedFacilityType": { "type": "string" },
-        "housingStatus": { "type": "string" },
-        "vettingStage": { "type": "string" },
-        "behavioralAssessmentNotes": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "assignedFacilityType": { "type": "string", "maxLength": 100 },
+        "housingStatus": { "type": "string", "maxLength": 80 },
+        "vettingStage": { "type": "string", "maxLength": 80 },
+        "behavioralAssessmentNotes": { "type": "string", "maxLength": 2000 },
         "conductAgreementSigned": { "type": "boolean" },
         "spiritualSupportRequested": { "type": "boolean" },
-        "status": { "type": "string" }
+        "status": { "type": "string", "maxLength": 60 }
       },
       "required": ["fullName", "phone", "assignedFacilityType", "vettingStage", "conductAgreementSigned", "status"]
     },
@@ -310,93 +327,181 @@
       "description": "Confidential spiritual care and intercessory prayer request coordinated with church prayer warriors",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "requesterName": { "type": "string" },
-        "requesterPhone": { "type": "string" },
-        "requesterEmail": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128 },
+        "requesterName": { "type": "string", "maxLength": 120 },
+        "requesterPhone": { "type": "string", "maxLength": 40 },
+        "requesterEmail": { "type": "string", "maxLength": 160 },
         "isAnonymous": { "type": "boolean" },
-        "prayerCategory": { "type": "string" },
-        "prayerRequestText": { "type": "string" },
-        "assignedPrayerWarrior": { "type": "string" },
-        "intercessionStatus": { "type": "string" },
-        "timestamp": { "type": "string" },
-        "isUrgent": { "type": "boolean" }
+        "prayerCategory": { "type": "string", "maxLength": 100 },
+        "prayerRequestText": { "type": "string", "maxLength": 1500 },
+        "assignedPrayerWarrior": { "type": "string", "maxLength": 120 },
+        "intercessionStatus": { "type": "string", "maxLength": 80 },
+        "timestamp": { "type": "string", "maxLength": 64 },
+        "isUrgent": { "type": "boolean" },
+        "prayerCount": { "type": "integer" }
       },
       "required": ["prayerCategory", "prayerRequestText", "intercessionStatus", "timestamp"]
+    },
+    "DailyCheckIn": {
+      "title": "DailyCheckIn",
+      "description": "Admin-only daily participant and operational check-in log",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "maxLength": 60 },
+        "recordedBy": { "type": "string", "maxLength": 120 }
+      },
+      "required": ["date", "status"]
+    },
+    "ProgramCalendarEvent": {
+      "title": "ProgramCalendarEvent",
+      "description": "Admin-managed program class schedule and Zoom sync event",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 160 },
+        "program": { "type": "string", "maxLength": 100 },
+        "date": { "type": "string", "maxLength": 30 },
+        "time": { "type": "string", "maxLength": 30 },
+        "zoomLink": { "type": "string", "maxLength": 500 }
+      },
+      "required": ["title", "date"]
+    },
+    "AdminSecureNote": {
+      "title": "AdminSecureNote",
+      "description": "Encrypted zero-knowledge AES-256 client case note stored strictly for verified administrators",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "ciphertext": { "type": "string", "maxLength": 8000 },
+        "iv": { "type": "string", "maxLength": 128 },
+        "timestamp": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["ciphertext", "timestamp"]
+    },
+    "CaseNote": {
+      "title": "CaseNote",
+      "description": "Confidential participant case management note managed by verified administrators",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "participantId": { "type": "string", "maxLength": 128 },
+        "content": { "type": "string", "maxLength": 4000 },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["content"]
+    },
+    "ResourceSchedule": {
+      "title": "ResourceSchedule",
+      "description": "Admin-managed facility and community resource schedule",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 160 },
+        "scheduleDate": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 1500 }
+      },
+      "required": ["title"]
     }
   },
   "firestore": {
     "/submissions/{submissionId}": {
       "schema": { "$ref": "#/entities/Submission" },
-      "description": "Class registration submissions"
+      "description": "Program intake and class registration submissions (public create-only, admin read/update/delete)"
     },
     "/volunteers/{volunteerId}": {
       "schema": { "$ref": "#/entities/Volunteer" },
-      "description": "Volunteer or counselor applications"
-    },
-    "/files_sync/{fileSyncId}": {
-      "schema": { "$ref": "#/entities/FileSync" },
-      "description": "Administrative synchronized files and documentation link"
-    },
-    "/class_registrations/{regId}": {
-      "schema": { "$ref": "#/entities/ClassRegistration" },
-      "description": "Participant class schedules and personal conflicts"
-    },
-    "/chores/{choreId}": {
-      "schema": { "$ref": "#/entities/Chore" },
-      "description": "Housing and parenting classes daily chores"
-    },
-    "/appointments/{apptId}": {
-      "schema": { "$ref": "#/entities/Appointment" },
-      "description": "Participant medical and job search logs"
-    },
-    "/rental_placements/{placementId}": {
-      "schema": { "$ref": "#/entities/RentalPlacement" },
-      "description": "Re-entry housing placements and sobriety metrics"
-    },
-    "/counselor_logs/{logId}": {
-      "schema": { "$ref": "#/entities/CounselorSessionLog" },
-      "description": "Official court-approved counselor session logs and hours"
-    },
-    "/milestones/{milestoneId}": {
-      "schema": { "$ref": "#/entities/Milestone" },
-      "description": "July 23 webinar milestones"
-    },
-    "/inquiries/{inquiryId}": {
-      "schema": { "$ref": "#/entities/Inquiry" },
-      "description": "Google Voice transcripts and conversion tracker"
-    },
-    "/compliance_docs/{docId}": {
-      "schema": { "$ref": "#/entities/ComplianceDoc" },
-      "description": "Sorted folder compliance documents"
-    },
-    "/partners/{partnerId}": {
-      "schema": { "$ref": "#/entities/Partner" },
-      "description": "Partner schools and organizations"
-    },
-    "/reentry_mandates/{mandateId}": {
-      "schema": { "$ref": "#/entities/ReentryMandate" },
-      "description": "Participant court reentry pipelines"
-    },
-    "/logs/{logId}": {
-      "schema": { "$ref": "#/entities/Log" },
-      "description": "Administrative system action and security event logs"
+      "description": "Volunteer and counselor applications (public create-only, admin read/update/delete)"
     },
     "/emergency_registrants/{registrantId}": {
       "schema": { "$ref": "#/entities/EmergencyRegistrant" },
-      "description": "Registrants for disaster relief and emergency assistance programs"
-    },
-    "/gis_properties/{propertyId}": {
-      "schema": { "$ref": "#/entities/GisProperty" },
-      "description": "GIS-tracked vacant properties, old car washes, laundromats, and buildings for conversion"
-    },
-    "/facility_staffing_vetting/{candidateId}": {
-      "schema": { "$ref": "#/entities/FacilityStaffCandidate" },
-      "description": "Workforce candidates and behavioral screening records for facility maintenance"
+      "description": "Disaster relief and emergency readiness registrants (public create-only, admin read/update/delete)"
     },
     "/prayer_requests/{requestId}": {
       "schema": { "$ref": "#/entities/PrayerRequest" },
-      "description": "Spiritual care and prayer warrior intercession registry"
+      "description": "Spiritual care and prayer warrior requests (public create-only, admin read/update/delete)"
+    },
+    "/files_sync/{fileSyncId}": {
+      "schema": { "$ref": "#/entities/FileSync" },
+      "description": "Administrative synchronized files (admin-only)"
+    },
+    "/class_registrations/{regId}": {
+      "schema": { "$ref": "#/entities/ClassRegistration" },
+      "description": "Participant class schedules and personal conflicts (admin-only)"
+    },
+    "/chores/{choreId}": {
+      "schema": { "$ref": "#/entities/Chore" },
+      "description": "Housing and parenting daily accountability chores (admin-only)"
+    },
+    "/appointments/{apptId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Participant medical and job search logs (admin-only)"
+    },
+    "/rental_placements/{placementId}": {
+      "schema": { "$ref": "#/entities/RentalPlacement" },
+      "description": "Re-entry housing placements and sobriety metrics (admin-only)"
+    },
+    "/counselor_logs/{logId}": {
+      "schema": { "$ref": "#/entities/CounselorSessionLog" },
+      "description": "Official court-approved counselor session logs and hours (admin-only)"
+    },
+    "/milestones/{milestoneId}": {
+      "schema": { "$ref": "#/entities/Milestone" },
+      "description": "Strategic workforce and webinar milestones (admin-only)"
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Google Voice transcripts and conversion tracker (admin-only)"
+    },
+    "/compliance_docs/{docId}": {
+      "schema": { "$ref": "#/entities/ComplianceDoc" },
+      "description": "Sorted folder compliance documents (admin-only)"
+    },
+    "/partners/{partnerId}": {
+      "schema": { "$ref": "#/entities/Partner" },
+      "description": "Partner schools and organizations (admin-only)"
+    },
+    "/reentry_mandates/{mandateId}": {
+      "schema": { "$ref": "#/entities/ReentryMandate" },
+      "description": "Participant court reentry pipelines (admin-only)"
+    },
+    "/daily_checkins/{checkinId}": {
+      "schema": { "$ref": "#/entities/DailyCheckIn" },
+      "description": "Daily participant check-in records (admin-only)"
+    },
+    "/program_calendar_events/{eventId}": {
+      "schema": { "$ref": "#/entities/ProgramCalendarEvent" },
+      "description": "Program calendar and Zoom schedule events (admin-only)"
+    },
+    "/admin_secure_notes/{noteId}": {
+      "schema": { "$ref": "#/entities/AdminSecureNote" },
+      "description": "Zero-knowledge encrypted admin client notes (admin-only)"
+    },
+    "/admin_daily_checkins/{logId}": {
+      "schema": { "$ref": "#/entities/DailyCheckIn" },
+      "description": "Daily administrative check-in logs (admin-only)"
+    },
+    "/logs/{logId}": {
+      "schema": { "$ref": "#/entities/Log" },
+      "description": "Administrative system action and security event logs (admin-only)"
+    },
+    "/gis_properties/{propertyId}": {
+      "schema": { "$ref": "#/entities/GisProperty" },
+      "description": "GIS-tracked Los Angeles County properties and bath houses (admin-only)"
+    },
+    "/facility_staffing_vetting/{candidateId}": {
+      "schema": { "$ref": "#/entities/FacilityStaffCandidate" },
+      "description": "Workforce candidates and behavioral screening records (admin-only)"
+    },
+    "/case_notes/{noteId}": {
+      "schema": { "$ref": "#/entities/CaseNote" },
+      "description": "Confidential participant case management notes (admin-only)"
+    },
+    "/resource_schedules/{scheduleId}": {
+      "schema": { "$ref": "#/entities/ResourceSchedule" },
+      "description": "Facility and community resource schedules (admin-only)"
     }
   }
 }

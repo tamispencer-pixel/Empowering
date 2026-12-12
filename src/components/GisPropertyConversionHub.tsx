@@ -9,6 +9,7 @@ import {
   Navigation, AlertCircle, Briefcase, Heart, Hammer, Edit3, Lock
 } from 'lucide-react';
 import { logSystemAction } from '../utils/logger';
+import { isVerifiedAdmin } from '../utils/firebaseSecurity';
 import { BRAND, SYSTEM_DIAGNOSTIC } from '../constants/branding';
 
 export type PropertyStatus = 'Vacant' | 'Under Conversion' | 'Active Operational';
@@ -359,7 +360,7 @@ export default function GisPropertyConversionHub() {
         unsubSnapshot = undefined;
       }
 
-      const approvedAdmin = Boolean(user && user.email?.toLowerCase() === SYSTEM_DIAGNOSTIC.primaryAdminEmail);
+      const approvedAdmin = isVerifiedAdmin(user);
       setIsAdmin(approvedAdmin);
 
       if (!approvedAdmin) {

@@ -11,6 +11,7 @@ import { LogIn, Loader2, AlertCircle, Shield, Lock, KeyRound, CheckCircle2 } fro
 import APWTHLogo from './APWTHLogo';
 import CredentialTrustBar from './CredentialTrustBar';
 import { BRAND, SYSTEM_DIAGNOSTIC } from '../constants/branding';
+import { isVerifiedAdmin } from '../utils/firebaseSecurity';
 
 interface LoginFormProps {
   onSuccess: () => void;
@@ -34,11 +35,10 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ prompt: 'select_account' });
       const result = await signInWithPopup(auth, provider);
-      const userEmail = result.user.email?.toLowerCase() || '';
 
-      if (!APPROVED_ADMIN_EMAILS.includes(userEmail)) {
+      if (!isVerifiedAdmin(result.user)) {
         await signOut(auth);
-        setError(`Access Denied: Sign in strictly with ${SYSTEM_DIAGNOSTIC.primaryAdminEmail}. Personal Gmail, legacy employer, iCloud, OneDrive, and third-party vendor emails are intentionally excluded.`);
+        setError(`Access Denied: Sign in strictly with verified organizational account ${SYSTEM_DIAGNOSTIC.primaryAdminEmail}. Personal Gmail, unverified accounts, legacy employer, and third-party vendor emails are strictly excluded.`);
         return;
       }
 
@@ -107,11 +107,14 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
     try {
       const userCredential = await signInWithEmailAndPassword(auth, normalizedEmail, password);
       const user = userCredential.user;
-      const userEmail = user.email?.toLowerCase() || '';
 
-      if (!APPROVED_ADMIN_EMAILS.includes(userEmail)) {
+      if (!isVerifiedAdmin(user)) {
         await signOut(auth);
-        setError('Access Denied: This account is not authorized as an APWTH™ administrator.');
+        setError(
+          user.email?.toLowerCase() === SYSTEM_DIAGNOSTIC.primaryAdminEmail && !user.emailVerified
+            ? 'Access Denied: Your email address is not verified. Please use "Sign In with Google" above to authenticate with a verified organizational credential.'
+            : 'Access Denied: This account is not authorized as an APWTH™ administrator.'
+        );
         return;
       }
 

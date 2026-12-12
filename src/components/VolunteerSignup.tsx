@@ -53,21 +53,21 @@ export default function VolunteerSignup() {
     setError(null);
 
     const volunteerData = {
-      name,
-      email,
-      phone,
-      cityState,
+      name: name.trim().slice(0, 120),
+      email: email.trim().toLowerCase().slice(0, 160),
+      phone: phone.trim().slice(0, 40),
+      cityState: cityState.trim().slice(0, 120),
       role,
-      qualifications,
-      availability,
-      consent,
+      qualifications: qualifications.trim().slice(0, 2000),
+      availability: availability.trim().slice(0, 200),
+      consent: true,
       dateSubmitted: new Date().toISOString().split('T')[0],
       status: 'Pending' as ProgramStatus,
       // Disaster Relief Deployment Info
-      disasterReadyInterest,
-      deploymentWeeks: disasterReadyInterest ? deploymentWeeks : null,
-      emergencySkills: disasterReadyInterest ? selectedEmergencySkills : [],
-      certificationsOrBadges: disasterReadyInterest ? certificationsOrBadges.trim() : ''
+      disasterReadyInterest: Boolean(disasterReadyInterest),
+      deploymentWeeks: disasterReadyInterest ? deploymentWeeks : '',
+      emergencySkills: disasterReadyInterest ? selectedEmergencySkills.slice(0, 12) : [],
+      certificationsOrBadges: disasterReadyInterest ? certificationsOrBadges.trim().slice(0, 400) : ''
     };
 
     try {

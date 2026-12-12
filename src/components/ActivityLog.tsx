@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { db, auth } from '../firebase';
+import { onAuthStateChanged, User } from 'firebase/auth';
 import { collection, onSnapshot, query, orderBy, limit, addDoc } from 'firebase/firestore';
 import { SystemLog } from '../types';
+import { isVerifiedAdmin, OperationType, handleFirestoreError } from '../utils/firebaseSecurity';
 import { 
   History, ShieldAlert, Clock, RefreshCw, Search, Filter, 
-  ArrowUpDown, ArrowUp, ArrowDown, Lock, CheckCircle2, User, Download, FileSpreadsheet
+  ArrowUpDown, ArrowUp, ArrowDown, Lock, CheckCircle2, User as UserIcon, Download, FileSpreadsheet
 } from 'lucide-react';
 
 export default function ActivityLog() {
@@ -15,10 +17,31 @@ export default function ActivityLog() {
   const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
   const [simulatingLog, setSimulatingLog] = useState(false);
 
-  const currentUser = auth.currentUser;
-  const isApprovedAdmin = currentUser?.email?.toLowerCase() === 'tamispencer@apwth.org';
+  const [currentUser, setCurrentUser] = useState<User | null>(auth.currentUser);
+  const [authReady, setAuthReady] = useState(false);
+  const isApprovedAdmin = isVerifiedAdmin(currentUser);
 
   useEffect(() => {
+    const unsubAuth = onAuthStateChanged(auth, (fbUser) => {
+      if (isVerifiedAdmin(fbUser)) {
+        setCurrentUser(fbUser);
+      } else {
+        setCurrentUser(null);
+        setLogs([]);
+      }
+      setAuthReady(true);
+    });
+    return () => unsubAuth();
+  }, []);
+
+  useEffect(() => {
+    if (!authReady) return;
+    if (!isApprovedAdmin) {
+      setLogs([]);
+      setLoading(false);
+      return;
+    }
+
     // Real-time listener for Firestore 'logs' collection, ordered chronologically
     const logsQuery = query(
       collection(db, 'logs'),
@@ -34,14 +57,19 @@ export default function ActivityLog() {
       setLogs(fetchedLogs);
       setLoading(false);
     }, (error) => {
-      console.error("Firestore 'logs' listener error:", error);
       setLoading(false);
+      try {
+        handleFirestoreError(error, OperationType.LIST, 'logs');
+      } catch {
+        setLogs([]);
+      }
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [authReady, isApprovedAdmin]);
 
   const handleSimulateLog = async () => {
+    if (!isVerifiedAdmin(auth.currentUser)) return;
     setSimulatingLog(true);
     try {
       const sampleEvents = [
@@ -69,7 +97,7 @@ export default function ActivityLog() {
   };
 
   const handleExportCSV = () => {
-    if (logs.length === 0) return;
+    if (!isVerifiedAdmin(auth.currentUser) || logs.length === 0) return;
     const headers = ["Log ID", "Timestamp", "Category", "Action", "Operator Admin", "Details"];
     const rows = filteredLogs.map(l => [
       `"${l.id}"`,
@@ -123,6 +151,27 @@ export default function ActivityLog() {
         return 'bg-slate-50 text-slate-700 border-slate-200';
     }
   };
+
+  if (!authReady) {
+    return (
+      <div className="p-12 text-center text-slate-500">
+        <RefreshCw className="h-6 w-6 text-emerald-600 animate-spin mx-auto mb-2" />
+        <p className="text-xs font-medium">Verifying administrative authorization...</p>
+      </div>
+    );
+  }
+
+  if (!isApprovedAdmin) {
+    return (
+      <div className="p-8 bg-red-50 border border-red-200 rounded-3xl text-center space-y-2 max-w-xl mx-auto my-8">
+        <ShieldAlert className="h-8 w-8 text-red-600 mx-auto" />
+        <h3 className="text-base font-bold text-slate-900">Unauthorized Audit Log Access Blocked</h3>
+        <p className="text-xs text-slate-600">
+          System activity logs are strictly restricted to verified APWTH™ administrators. Read and export attempts are disabled.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -266,7 +315,7 @@ export default function ActivityLog() {
 
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center gap-1.5 font-mono text-slate-700">
-                          <User className="h-3 w-3 text-emerald-600" />
+                          <UserIcon className="h-3 w-3 text-emerald-600" />
                           <span>{log.admin}</span>
                         </div>
                       </td>
